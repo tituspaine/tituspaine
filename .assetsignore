@@ -6,3 +6,5 @@ CNAME
 .assetsignore
 tests/
 node_modules/
+
+design-preview-v2/

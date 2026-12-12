@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const home = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-const legal = fs.readFileSync(path.join(__dirname, '../legal-access/index.html'), 'utf8');
+const legal = fs.readFileSync(path.join(__dirname, 'fixtures/retired-legal.html'), 'utf8');
 const experiments = fs.readFileSync(path.join(__dirname, '../experiments/index.html'), 'utf8');
 const chessPage=fs.readFileSync(path.join(__dirname,'../chess/index.html'),'utf8');
 const html = home + legal + experiments + chessPage;
@@ -143,18 +143,18 @@ test('status and reduced-motion semantics are present', () => {
   assert.match(css, /prefers-reduced-motion:reduce\)\{\*\{animation:none!important;transition:none!important/);
 });
 
-const pagePaths = ['index.html','work/index.html','about/index.html','legal-access/index.html','experiments/index.html','chess/index.html'];
+const pagePaths = ['index.html','work/index.html','about/index.html','experiments/index.html','chess/index.html'];
 test('every page has one H1, canonical, matched mobile routes, and the new portrait metadata', () => {
  for (const file of pagePaths) {
   const page = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   assert.equal((page.match(/<h1\b/g)||[]).length, 1, file);
   assert.match(page, /rel="canonical" href="https:\/\/tituspaine.com/);
-  assert.match(page, /property="og:image" content="https:\/\/tituspaine.com\/assets\/titus-paine-portrait.jpg\?v=20261118"/);
-  assert.match(page, /name="twitter:image" content="https:\/\/tituspaine.com\/assets\/titus-paine-portrait.jpg\?v=20261118"/);
+  assert.match(page, /property="og:image" content="https:\/\/orendrix.com\/brand\/titus-social-v1.png"/);
+  assert.match(page, /name="twitter:image" content="https:\/\/orendrix.com\/brand\/titus-social-v1.png"/);
   assert.doesNotMatch(page, /titus-headshot.png|user-scalable=no|maximum-scale=1/);
   const menus=[...page.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)].map(m=>[...m[1].matchAll(/href="([^"]+)"/g)].map(x=>x[1]));
   assert.equal(menus.length,2,file); assert.deepEqual(menus[0],menus[1],file);
-  for(const route of ['/work/','/about/','/legal-access/','/experiments/','mailto:contact@tituspaine.com'])assert.ok(menus[0].includes(route),file+route);
+  for(const route of ['/work/','/about/','/experiments/','mailto:contact@tituspaine.com'])assert.ok(menus[0].includes(route),file+route);
  }
 });
 test('all local navigation, scripts, stylesheets and images resolve', () => {
@@ -167,7 +167,7 @@ test('all local navigation, scripts, stylesheets and images resolve', () => {
  }
 });
 test('homepage is focused and interactions live on their real destinations', () => {
- assert.doesNotMatch(home,/id="chessBoard"|id="legalDeck"/); assert.match(home,/Test Your IQ With My Custom Test/); assert.match(home,/dctpa-preview.jpg/); assert.doesNotMatch(home,/→/);
+ assert.doesNotMatch(home,/id="chessBoard"|id="legalDeck"/); assert.match(home,/Test Your IQ With My Custom Test/); assert.match(home,/ORENDRIX/);assert.doesNotMatch(home,/wet1d\.com|dcotaxpayers\.com|rrbible\.com|LegalShield/i); assert.doesNotMatch(home,/→/);
  assert.match(chessPage,/id="chessBoard"/);assert.match(legal,/id="legalDeck"/);
  assert.match(css,/\.intro-portrait img\{width:100%;height:auto;aspect-ratio:/);
  assert.match(home,/<img[^>]*alt="Titus Paine"[^>]*width="1086"[^>]*height="1448"/);
