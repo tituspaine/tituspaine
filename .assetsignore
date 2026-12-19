@@ -6,5 +6,16 @@ CNAME
 .assetsignore
 tests/
 node_modules/
-
+server/
 design-preview-v2/
+experiments/
+about/
+work/
+chess/
+legal-access/
+editorial.css
+interactive.css
+site.js
+chess.js
+assets/
+titus-headshot.png

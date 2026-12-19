@@ -51,7 +51,7 @@ function dom() {
   return { nodes, document, Element };
 }
 
-test('all three inline programs compile', () => {
+test('all three legacy programs compile', () => {
   assert.equal(scripts.length, 3);
   for (const script of scripts) assert.doesNotThrow(() => new vm.Script(script));
 });
@@ -143,9 +143,11 @@ test('status and reduced-motion semantics are present', () => {
   assert.match(css, /prefers-reduced-motion:reduce\)\{\*\{animation:none!important;transition:none!important/);
 });
 
-const pagePaths = ['index.html','work/index.html','about/index.html','experiments/index.html','chess/index.html'];
-test('every page has one H1, canonical, matched mobile routes, and the new portrait metadata', () => {
- for (const file of pagePaths) {
+const legacyPages = ['experiments/index.html', 'chess/index.html'];
+const forwards = ['work/index.html', 'about/index.html', 'legal-access/index.html'];
+const pagePaths = ['index.html', ...legacyPages, ...forwards];
+test('legacy pages retain their H1, canonical, matched mobile routes and portrait metadata', () => {
+ for (const file of legacyPages) {
   const page = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   assert.equal((page.match(/<h1\b/g)||[]).length, 1, file);
   assert.match(page, /rel="canonical" href="https:\/\/tituspaine.com/);
@@ -157,6 +159,18 @@ test('every page has one H1, canonical, matched mobile routes, and the new portr
   for(const route of ['/work/','/about/','/experiments/','mailto:contact@tituspaine.com'])assert.ok(menus[0].includes(route),file+route);
  }
 });
+test('retired routes are not served and lead to the coaching site', () => {
+ const routes=fs.readFileSync(path.join(__dirname,'../_redirects'),'utf8').split('\n');
+ const hidden=fs.readFileSync(path.join(__dirname,'../.assetsignore'),'utf8').split('\n');
+ for(const route of ['work','about','experiments','chess','legal-access','design-preview-v2']){
+  assert.ok(hidden.includes(route+'/'));
+  assert.ok(!home.includes('href="/'+route+'/'));
+  for(const suffix of ['','/*']){
+    assert.ok(routes.some(line=>line.startsWith('/'+route+suffix+' ') && ['/', '/#about'].includes(line.split(' ')[1]) && line.endsWith(' 301')))
+  }
+ }
+ assert.ok(hidden.includes('server/'));
+});
 test('all local navigation, scripts, stylesheets and images resolve', () => {
  for (const file of pagePaths) {
   const page=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
@@ -166,12 +180,39 @@ test('all local navigation, scripts, stylesheets and images resolve', () => {
   }
  }
 });
-test('homepage is focused and interactions live on their real destinations', () => {
- assert.doesNotMatch(home,/id="chessBoard"|id="legalDeck"/); assert.match(home,/Test Your IQ With My Custom Test/); assert.match(home,/ORENDRIX/);assert.doesNotMatch(home,/wet1d\.com|dcotaxpayers\.com|rrbible\.com|LegalShield/i); assert.doesNotMatch(home,/→/);
- assert.match(chessPage,/id="chessBoard"/);assert.match(legal,/id="legalDeck"/);
- assert.match(css,/\.intro-portrait img\{width:100%;height:auto;aspect-ratio:/);
- assert.match(home,/<img[^>]*alt="Titus Paine"[^>]*width="1086"[^>]*height="1448"/);
- assert.ok(fs.statSync(path.join(__dirname,'../assets/titus-paine-portrait.jpg')).size<300000);
+test('homepage offers coaching and preserves accessible navigation and contact details', () => {
+  assert.equal((home.match(/<h1\b/g) || []).length, 1);
+  assert.match(home, /rel="canonical" href="https:\/\/tituspaine\.com\/?"/);
+  assert.doesNotMatch(home, /user-scalable=no|maximum-scale=1|id="chessBoard"|id="legalDeck"|Test Your IQ|wet1d\.com|dcotaxpayers\.com|rrbible\.com|LegalShield/i);
+  assert.match(home, /\$200\b/);
+  assert.match(home, /contact@tituspaine\.com/);
+  for (const id of ['coaching', 'about', 'faq']) {
+    assert.ok(home.includes(`href="#${id}"`), id);
+    assert.equal(home.split(`id="${id}"`).length - 1, 1, id);
+  }
+  assert.match(chessPage, /id="chessBoard"/);
+  assert.match(legal, /id="legalDeck"/);
+});
+test('coaching photos, share image and custom brand assets are present', () => {
+  for (const field of ['og:image', 'twitter:image']) {
+    assert.ok(home.includes(`"${field}" content="https://tituspaine.com/coaching/0341.webp"`), field);
+  }
+  assert.match(home, /rel="icon"[^>]*href="\/coaching\/mark\.svg/);
+  for (const number of ['0341', '0339', '0335', '0284']) {
+    const file = `/coaching/${number}.webp`;
+    assert.ok(home.includes(`src="${file}"`), file);
+    const bytes = fs.readFileSync(path.join(__dirname, '..', file));
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', file);
+  }
+});
+test('coaching slideshow script compiles and supports reduced motion', () => {
+  assert.match(home, /src="\/coaching\/main\.js/);
+  assert.match(home, /href="\/coaching\/style\.css/);
+  const js = fs.readFileSync(path.join(__dirname, '../coaching/main.js'), 'utf8');
+  const style = fs.readFileSync(path.join(__dirname, '../coaching/style.css'), 'utf8');
+  assert.doesNotThrow(() => new vm.Script(js));
+  assert.match(js, /prefers-reduced-motion/);
+  assert.match(style, /prefers-reduced-motion/);
 });
 
 test('chess pieces explicitly request text presentation rather than emoji', () => {
@@ -194,9 +235,9 @@ for (const ending of [{ended:true,mate:true},{ended:true,mate:false},{ended:fals
 });
 test('random score bounds and clear fictional disclosure',()=>{assert.match(scripts[1],/70\+Math.floor\(Math.random\(\)\*41\)/);assert.match(scripts[1],/This score is randomly generated\./);assert.doesNotMatch(scripts[1],/Just a prank|136 is part of the joke/);assert.match(scripts[1],/revealPrank\('again'\)/);assert.match(scripts[1],/revealPrank\('exit'\)/);});
 
-test('portrait treatment is round and feathered on both visible photo placements',()=>{
+test('legacy pages retain portrait styling and icons',()=>{
  assert.match(css,/\.intro-portrait img,\.bio-image img\{[^}]*aspect-ratio:1;[^}]*border-radius:50%;[^}]*mask-image:radial-gradient/);
- for(const file of pagePaths) {
+ for(const file of legacyPages) {
   const page=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
   assert.match(page,/rel="icon" href="\/assets\/portrait-icon.svg\?v=20261118"/);
  }

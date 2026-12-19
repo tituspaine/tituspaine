@@ -1,0 +1,12 @@
+/work /#about 301
+/work/* /#about 301
+/about /#about 301
+/about/* /#about 301
+/legal-access / 301
+/legal-access/* / 301
+/experiments / 301
+/experiments/* / 301
+/chess / 301
+/chess/* / 301
+/design-preview-v2 / 301
+/design-preview-v2/* / 301
