@@ -198,18 +198,18 @@ test('coaching photos, share image and custom brand assets are present', () => {
     assert.ok(home.includes(`"${field}" content="https://tituspaine.com/coaching/0341.webp"`), field);
   }
   assert.match(home, /rel="icon"[^>]*href="\/coaching\/mark\.svg/);
-  for (const number of ['0341', '0339', '0335', '0284']) {
+  for (const number of ['0341', '0339', '0335']) {
     const file = `/coaching/${number}.webp`;
     assert.ok(home.includes(`src="${file}"`), file);
     const bytes = fs.readFileSync(path.join(__dirname, '..', file));
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', file);
   }
 });
-test('coaching slideshow script compiles and supports reduced motion', () => {
+test('homepage script compiles and the public stylesheet supports reduced motion', () => {
   assert.match(home, /src="\/coaching\/main\.js/);
-  assert.match(home, /href="\/coaching\/style\.css/);
+  assert.match(home, /href="\/coaching\/site\.css/);
   const js = fs.readFileSync(path.join(__dirname, '../coaching/main.js'), 'utf8');
-  const style = fs.readFileSync(path.join(__dirname, '../coaching/style.css'), 'utf8');
+  const style = fs.readFileSync(path.join(__dirname, '../coaching/site.css'), 'utf8');
   assert.doesNotThrow(() => new vm.Script(js));
   assert.match(js, /prefers-reduced-motion/);
   assert.match(style, /prefers-reduced-motion/);
@@ -242,4 +242,13 @@ test('legacy pages retain portrait styling and icons',()=>{
   assert.match(page,/rel="icon" href="\/assets\/portrait-icon.svg\?v=20261118"/);
  }
  assert.match(fs.readFileSync(path.join(__dirname,'../assets/portrait-icon.svg'),'utf8'),/<circle cx="128" cy="128" r="126"/);
+});
+
+test('homepage avoids the italic accent-word pattern and books directly', () => {
+  assert.doesNotMatch(home, /<em>/);
+  assert.match(home, /class="action[^"]*" href="\/book\/"/);
+  const book = fs.readFileSync(path.join(__dirname, '../book/index.html'), 'utf8');
+  assert.doesNotMatch(book, /<em>/);
+  for (const id of ['notice','headline','message','ask','retry','picker','choose','timezone','month','previous','next','calendar','date','times','details','change','summary','when','terms','issue']) assert.ok(book.includes(`id="${id}"`), id);
+  for (const font of ['franklin.woff2','franklin-italic.woff2','librefranklin-OFL.txt']) assert.ok(fs.existsSync(path.join(__dirname, '../coaching', font)), font);
 });
