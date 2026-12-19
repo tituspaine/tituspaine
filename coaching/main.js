@@ -11,7 +11,7 @@ let visible = true
 
 function schedule() {
   clearTimeout(timer)
-  if (playing && visible && !document.hidden && !dialog.open) timer=setTimeout(()=>show(1),3900)
+  if (playing && visible && !document.hidden && !dialog.open) timer=setTimeout(()=>show(1),2600)
 }
 function show(step) {
   const previous = index
