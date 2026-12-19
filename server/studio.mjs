@@ -1,5 +1,7 @@
 import inquiries from './inquiries.mjs'
 import {group} from './group.mjs'
+import {keepWeekly} from './weekly.mjs'
+import {notifyOwner,validSubscription} from './push.mjs'
 // Private coaching, booking and two-party signaling. All times UTC milliseconds.
 const origin='https://tituspaine.com', minute=60000,hour=60*minute,day=24*hour
 const token=()=>crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','')
@@ -70,8 +72,9 @@ async function verifyStripe(req,env){
    const c=await get(env,'SELECT * FROM calls WHERE invoice=?',s.id)
    if(isHost&&c.start<c.created+minute){await query(env,'UPDATE calls SET start=?,end=? WHERE id=?',now,now+(c.end-c.start),c.id).run();c.start=now}
    if(!isHost)await invite(env,c).catch(()=>{})
+   if(!isHost)await notifyOwner(env,'Session booked and paid',(c.name||c.email)+' · '+when(c.start))
    await mail(env,c.owner,'Payment received · '+c.title,when(c.start)+'\nManage the session and invitations at '+(isHost?'https://meet4biz.com/host/':origin+'/studio/')).catch(()=>{})
-  }else await mail(env,env.OWNER,'Coaching payment needs review','A payment did not match an active slot. Review '+s.id+' in Stripe and '+origin+'/studio/ before confirming or refunding.').catch(()=>{})
+  }else{await notifyOwner(env,'Payment needs review','A payment did not match an open time. Check the studio before confirming or refunding.');await mail(env,env.OWNER,'Coaching payment needs review','A payment did not match an active slot. Review '+s.id+' in Stripe and '+origin+'/studio/ before confirming or refunding.').catch(()=>{})}
  }
  return reply({received:true})
 }
@@ -154,6 +157,7 @@ async function handle(req,env){
  }
  check(u.origin!==live,'Not available.',404)
  if(path==='slots'){
+  await keepWeekly(env,now,token).catch(()=>{})
   const slots=await list(env,"SELECT id,title,start,end,price FROM calls WHERE owner=? AND (status='open' OR (status='hold' AND expires<?)) AND start>? ORDER BY start LIMIT 750",env.OWNER,now,now+30*minute)
   return reply({slots,payments:!!env.COACH_URL})
  }
@@ -196,12 +200,27 @@ async function handle(req,env){
  const owner=auth.email
  if(path==='dashboard'){
   await sweep(env,now)
+  if(studio)await keepWeekly(env,now,token).catch(()=>{})
   const [calls,leads,payments]=await Promise.all([
     list(env,'SELECT * FROM calls WHERE owner=? ORDER BY start DESC',owner),
     studio?list(env,'SELECT * FROM leads WHERE archived=0 ORDER BY created DESC'):[],
     studio?list(env,'SELECT * FROM payments ORDER BY created DESC'):list(env,'SELECT p.* FROM payments p JOIN calls c ON c.invoice=p.id WHERE c.owner=? ORDER BY p.created DESC',owner)
   ])
-  return reply({admin:studio,email:owner,calls,leads,payments,amounts:Object.keys(env.HOST_LINKS||{}).map(Number)})
+  return reply({admin:studio,email:owner,calls,leads,payments,amounts:Object.keys(env.HOST_LINKS||{}).map(Number),pushKey:studio?env.VAPID_PUBLIC||null:null})
+ }
+ if(path==='push'&&studio){
+  if(b.action==='subscribe'){
+   check(validSubscription(b.subscription),'This device could not be registered for notifications.')
+   const s=b.subscription
+   await query(env,'INSERT INTO push(endpoint,p256dh,auth,email,created) VALUES(?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET p256dh=excluded.p256dh,auth=excluded.auth,email=excluded.email',s.endpoint,s.keys.p256dh,s.keys.auth,owner,now).run()
+   return reply({ok:true})
+  }
+  if(b.action==='unsubscribe'){
+   await query(env,'DELETE FROM push WHERE endpoint=? AND email=?',clean(b.endpoint,1024),owner).run()
+   return reply({ok:true})
+  }
+  check(b.action==='test')
+  return reply({sent:await notifyOwner(env,'Notifications are on','You will be notified here about bookings, payments and new notes.')})
  }
  if(path==='archive'&&studio){
   await query(env,'UPDATE leads SET archived=1 WHERE id=?',clean(b.id,80)).run()
@@ -266,7 +285,7 @@ export default {
   try{return await handle(req,env)}
   catch(e){return reply({error:e.status?e.message:'Could not complete this request. Please retry.'},e.status||500)}
  },
- async scheduled(event,env){await sweep(env,Date.now())}
+ async scheduled(event,env){const now=Date.now();await sweep(env,now);await keepWeekly(env,now,token).catch(()=>{})}
 }
 
 async function page(u,env,req){

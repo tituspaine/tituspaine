@@ -23,7 +23,7 @@ const DB={prepare:sql=>new Statement(sql),async batch(ops){db.exec("BEGIN");try{
 const sent=[]
 const owner='owner@example.org',email='guest@example.org',base='https://tituspaine.com',hour=3600000
 const limiter={limit:async()=>({success:true})}
-const env={DB,OWNER:owner,EMAIL:{send:async m=>{sent.push(m);return {messageId:'mock'}}},LIMIT:limiter,ROOM_LIMIT:limiter,AUTH_LIMIT:limiter,API_LIMIT:limiter,STRIPE_SIGNING:'local-test-only',COACH_LINK:'plink_private',COACH_URL:'https://buy.stripe.com/localonly',HOST_LINK:'plink_localhost',HOST_URL:'https://buy.stripe.com/localhostonly'}
+const env={DB,WEEKLY:'off',OWNER:owner,EMAIL:{send:async m=>{sent.push(m);return {messageId:'mock'}}},LIMIT:limiter,ROOM_LIMIT:limiter,AUTH_LIMIT:limiter,API_LIMIT:limiter,STRIPE_SIGNING:'local-test-only',COACH_LINK:'plink_private',COACH_URL:'https://buy.stripe.com/localonly',HOST_LINK:'plink_localhost',HOST_URL:'https://buy.stripe.com/localhostonly'}
 globalThis.fetch=async (url)=>{throw Error('Unsupported external fetch in local mock')}
 let currentCookie='',hostMode=false
 const get=(sql,...args)=>db.prepare(sql).get(...args)
