@@ -99,14 +99,24 @@ export async function group(path,body,env){
  if(!env.SFU_ID||!env.SFU_SECRET)return fail('Video service is not configured.',503)
  const {method,path:route,body:data}=body
  const relay=async(payload)=>{
-  const response=await fetch('https://rtc.live.cloudflare.com/v1/apps/'+env.SFU_ID+route,{
-   method,headers:{Authorization:'Bearer '+env.SFU_SECRET,'Content-Type':'application/json'},
-   ...(payload?{body:JSON.stringify(payload)}:{}),signal:AbortSignal.timeout(13500),redirect:'error'})
-  if(!response.ok)return null
-  const raw=await response.text()
-  const r=raw?JSON.parse(raw):{}
-  if(r.errorCode||r.tracks?.some(t=>t.errorCode))return null
-  return r
+  // Only a fresh, empty media session can be retried before returning a session ID.
+  const fresh=route==='/sessions/new'
+  for(let attempt=0;attempt<(fresh?2:1);attempt++){
+   try{
+    const response=await fetch('https://rtc.live.cloudflare.com/v1/apps/'+env.SFU_ID+route,{
+     method,headers:{Authorization:'Bearer '+env.SFU_SECRET,'Content-Type':'application/json'},
+     ...(payload?{body:JSON.stringify(payload)}:{}),signal:AbortSignal.timeout(fresh?6500:13500),redirect:'manual'})
+    if(!response.ok){
+     if(fresh&&response.status>=500&&attempt===0)continue
+     return null
+    }
+    const raw=await response.text()
+    const r=raw?JSON.parse(raw):{}
+    if(r.errorCode||r.tracks?.some(t=>t.errorCode))return null
+    return r
+   }catch{if(!fresh||attempt)return null}
+  }
+  return null
  }
  const unavailable=()=>fail('Media service is unavailable. Please retry.',502)
  if(method==='POST'&&route==='/sessions/new'){

@@ -214,7 +214,7 @@ async function handle(req,env){
   check((studio?[15,30,45,60,90,120,180,240]:[60,120]).includes(duration))
   if(mode==='open')check(duration===60&&start>now+30*minute,'Public times must be at least 30 minutes away.')
   const capacity=mode==='confirmed'?Number(b.capacity||2):2
-  check((studio?[2,100,200,300,400,500]:[2,100,200,300,400,500]).includes(capacity))
+  check([2,100,200,300,400,500].includes(capacity))
   const price=studio?(mode==='open'?20000:0):(500+Math.max(100,capacity)*5)*(duration/60)
   if(!studio)check(env.HOST_LINKS[price],'Choose a different session length or capacity.')
   const title=clean(b.title,80),hostName=studio?'Titus Paine':clean(b.hostName,60)
