@@ -1,0 +1,60 @@
+[hidden]{display:none!important}
+header{border-bottom:1px solid var(--faint)}
+header a:last-child{font-size:15px}
+header a:last-child:hover{color:var(--rust)}
+main{display:grid;grid-template-columns:43% 1fr;gap:6%;padding-block:clamp(45px,6vw,100px)}
+.preface p:last-child,#message{max-width:38ch;color:var(--muted);text-wrap:pretty}
+h1{font-size:clamp(64px,6.3vw,98px);margin:32px 0 20px;line-height:1.02}
+h2{font-size:clamp(37px,4vw,54px);margin:0 0 13px}
+h2:focus{outline:none}
+h3{font-size:27px;margin:4px auto 0 0}
+section{width:100%;max-width:580px;min-width:0}
+#notice{padding:12px 0}
+.zone,small,#when,.note{color:var(--muted);font-size:15px;line-height:1.45}
+small{display:block;border-top:1px solid var(--faint);margin-top:32px;padding:20px 0}
+small a,.link{color:var(--rust)}
+small a{text-decoration:underline;text-underline-offset:3px}
+.chooser,.week,#calendar,#times,.fields{display:grid;gap:8px}
+.chooser{align-items:center;margin:24px 0 12px;grid-template-columns:auto 42px 42px}
+.chooser button{font:21px/1 system-ui;height:42px}
+.chooser button:disabled{opacity:.24;cursor:default}
+.week,#calendar{grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.week{font-size:13px;color:var(--muted);margin-bottom:8px}
+#calendar span,#calendar button{display:grid;place-items:center;height:46px;font-variant-numeric:tabular-nums;font-size:16px}
+#calendar span{color:#9c9388}
+#calendar button,#times button,.chooser button{border:1px solid #bcac9b;border-radius:3px;transition:background .15s,color .15s}
+#calendar button{background:#eee9dd;font-weight:650}
+#calendar button[aria-pressed=true],#calendar button:hover,#times button:hover,.chooser button:not(:disabled):hover{color:white;background:var(--ink);border-color:var(--ink)}
+#date,#summary{font-size:17px;font-weight:650;margin-top:24px}
+#times{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));margin-top:12px}
+#times button{padding:13px 8px;text-align:center;font-size:16px}
+#times button span{display:block;font-weight:600}
+#times button span+span{font-size:14px;font-weight:400;overflow-wrap:anywhere}
+.fields{grid-template-columns:1fr 1fr;gap:16px;margin:24px 0 14px}
+form label{display:block;font-size:15px;font-weight:600;min-width:0}
+#change{margin:0;font-size:15px}
+#summary{overflow-wrap:anywhere}
+#terms{margin:14px 0}
+#issue{color:var(--rust);font-size:16px;margin-bottom:14px}
+form .action{width:100%}
+@media(max-width:880px){
+ main{display:block;max-width:575px}
+ .preface p:last-child{display:none}
+ h1{font-size:clamp(40px,9vw,54px);margin:18px 0 32px}
+ h1 br{display:initial}
+ h1 br+em{display:inline}
+ h2{font-size:34px}
+ .chooser{margin-top:20px}
+ #calendar,.week{gap:4px}
+ #calendar span,#calendar button{height:42px}
+ small{margin-top:26px}
+}
+@media(max-width:540px){
+ main{padding-block:30px}
+ header a:last-child{font-size:13px}
+ .fields{grid-template-columns:1fr}
+ h1{font-size:10vw;margin-bottom:22px}
+ #times{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #times button span+span{font-size:13px}
+ #calendar span,#calendar button{height:39px}
+}

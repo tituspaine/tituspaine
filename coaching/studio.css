@@ -1,0 +1,82 @@
+@font-face{font-family:Desk;src:url(/coaching/text.woff2);font-weight:100 900;font-display:swap}
+:root{--ink:#142321;--muted:#52645e;--line:#c9cfca;--blue:#1b48c3;--paper:#f7f7f2}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1170px;padding:0 clamp(16px,5vw,60px) 100px;background:var(--paper);color:var(--ink);font:16px/1.45 Desk,system-ui;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body:has(dialog[open]){overflow:hidden}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(35px,5vw,56px);letter-spacing:-.048em;line-height:1.05;font-weight:580}
+h2{font-size:27px;font-weight:630;letter-spacing:-.032em;line-height:1.15}
+h3{font-size:19px;line-height:1.3}
+header,.row,#account,.tools,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding:23px 0;border-bottom:2px solid var(--ink);margin-bottom:40px}
+#brand{font-size:20px;letter-spacing:-.045em}
+#brand:before{display:inline-block;content:"";width:17px;height:17px;border-radius:100%;background:var(--blue);margin-right:9px;vertical-align:-1px}
+small,.sub,.kicker,time{color:var(--muted);font-size:14px}
+.kicker{font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.17em;margin-bottom:10px;color:var(--blue)}
+button,.btn,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:5px;padding:11px 14px;min-height:43px;background:white}
+button,.btn{display:inline-flex;justify-content:center;align-items:center;cursor:pointer;font-size:15px;font-weight:600;text-decoration:none;line-height:1.22}
+button:hover,.btn:hover{border-color:var(--ink)}
+button:disabled{opacity:.48;cursor:wait}
+.primary{background:var(--blue);border-color:var(--blue);color:white}
+.primary:hover{background:#143694}
+.negative,#problem{color:#a03220}
+:focus-visible{outline:3px solid #87a6fa;outline-offset:2px}
+form{display:grid;gap:15px;min-width:0}
+label{display:grid;gap:5px;font-size:14px;font-weight:600;min-width:0}
+input,select,textarea{font-size:16px;display:block;min-width:0;width:100%;font-weight:420}
+input[type=datetime-local]{appearance:none}
+textarea{resize:vertical}
+.login{max-width:440px;margin:12vh auto 20px}
+.login p{margin:20px 0}
+.login h1{font-size:44px}
+nav{gap:25px;margin:28px 0 32px;border-bottom:1px solid var(--line)}
+nav button{padding:12px 0;border:0;border-bottom:3px solid transparent;background:none;border-radius:0;color:var(--muted)}
+nav button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:17px 0}
+.week button{padding:11px 0;display:grid;gap:5px;background:transparent;border:0;font-weight:500}
+.week span{font-size:12px}
+.week b{font-size:25px;font-weight:550}
+.week button:after{content:"";margin:auto;width:5px;height:5px;border-radius:100%}
+.week button.busy:after{background:currentColor}
+.week button:hover{background:#e8eae2}
+.week button[aria-pressed=true]{background:var(--ink);color:white}
+.tools{gap:7px}
+.month{font-size:21px}
+.entry{display:grid;grid-template-columns:135px minmax(0,1fr) auto;gap:16px;border-bottom:1px solid var(--line);padding:22px 0;align-items:center}
+.entry:first-child{border-top:1px solid var(--line)}
+.entry p{margin-top:4px}
+.entry time strong{display:block;color:var(--ink);font-size:16px}
+.key{font-size:14px;letter-spacing:.03em;margin:33px 0 12px}
+.empty{margin:15px 0;border-block:1px solid var(--line);padding:36px 0;color:var(--muted)}
+.money{font-size:37px;font-weight:540;letter-spacing:-.04em}
+.filter{margin:18px 0}
+dialog{width:min(94vw,510px);border:0;border-top:5px solid var(--blue);padding:28px;max-width:none;max-height:90dvh;background:var(--paper);color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:#102020a8}
+.dismiss{position:absolute;top:10px;right:12px;font-size:25px;border:none;background:transparent;padding:5px 12px}
+dialog h2{margin:8px 24px 20px 0}
+dialog p{margin-bottom:14px}
+dialog section{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+dialog .tools{margin-top:14px}
+#problem{margin:15px 0 0}
+#notice{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;padding:14px 20px;background:var(--ink);color:white;border-radius:6px}
+#receipt{background:#e2e9fb;padding:18px;margin-bottom:20px}
+a{color:var(--blue)}
+[hidden]{display:none!important}
+@media(max-width:650px){
+ header{margin-bottom:25px;padding:16px 0}
+ #account small{display:none}
+ #account button{font-size:13px;padding:8px;min-height:37px}
+ nav{gap:12px;margin:20px 0 24px}
+ nav button{font-size:14px}
+ .entry{grid-template-columns:1fr;gap:8px}
+ .entry time{grid-column:1/-1}
+ .entry time strong{display:inline;margin-right:8px}
+ .week{gap:1px}
+ .week b{font-size:21px}
+ .tools button,.entry button{font-size:14px;padding:11px}
+ .month{font-size:18px}
+ dialog{padding:22px 17px}
+ .row h1{font-size:32px}
+ .row button.primary{padding:10px 12px}
+}

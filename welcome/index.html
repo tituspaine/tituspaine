@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Start a live video meeting, present a screen or join by link. Guests need no account.">
+<meta name="referrer" content="no-referrer">
+<title>Meet4Biz | Video meetings by Orendrix</title>
+<link rel="canonical" href="https://meet4biz.com/">
+<style>
+@font-face{font-family:Meet;src:url(/coaching/text.woff2);font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}body{margin:auto;max-width:1280px;background:#f6f7f4;color:#17201f;font:16px/1.45 Meet,sans-serif;padding:0 6vw;min-height:100svh;display:flex;flex-direction:column}
+header,footer,nav,a,button{display:flex;align-items:center}header,footer{justify-content:space-between;padding:26px 0;gap:15px}header{border-bottom:1px solid #cad1cd}
+header strong{font-size:26px;letter-spacing:-1.2px;display:flex;align-items:center;gap:10px}
+header strong:before{content:"";height:22px;width:27px;display:block;border-radius:6px;background:#1d47d3;clip-path:polygon(0 0,68% 0,68% 34%,100% 10%,100% 90%,68% 66%,68% 100%,0 100%)}
+a{color:inherit;text-decoration:none;font-weight:600;gap:12px}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:55px 0}
+h1{font-weight:550;font-size:clamp(50px,7.7vw,112px);margin:0;letter-spacing:-.07em;line-height:.99;text-wrap:balance}
+p{font-size:clamp(18px,2vw,24px);letter-spacing:-.02em;color:#535c5a;max-width:38ch;margin:28px auto 34px;text-wrap:balance}
+nav,form{gap:12px;display:flex;justify-content:center}
+nav a,button,input{padding:17px 24px;background:none;border:1px solid #9da8a4;font:600 17px Meet,sans-serif;justify-content:center;color:inherit;cursor:pointer;border-radius:10px;min-height:56px}
+button:hover{background:#e8ebe8}input{cursor:text;font-weight:400}
+nav a,form button{background:#1c43c6;border-color:#1c43c6;color:#fff}nav a:hover,form button:hover{background:#1338ac;text-decoration:none}
+small{display:block;margin-top:22px;font-size:15px;color:#535c5a}
+footer{border-top:1px solid #cad1cd;color:#59615c;font-size:14px}
+[hidden]{display:none}form{margin-top:18px}#error{color:#932a17;margin-top:12px}
+@media(max-width:590px){header{font-size:14px}header strong{font-size:22px}nav,form{width:100%;flex-direction:column}footer{flex-wrap:wrap}input{min-width:0}small{font-size:14px}main{padding:35px 0}}
+</style><script defer src="/coaching/welcome.js"></script></head><body>
+<header><strong>Meet4Biz</strong><a href="/host/">Host sign in ↗</a></header>
+<main><h1>Meet face to face.</h1><p>Talk live, share a screen or present slides. Guests simply open a link.</p>
+<nav><a href="/host/?start=1"><svg width="23" height="22" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="1" y="4" width="15" height="14" rx="3"/><path d="m16 9 7-4v12l-7-4"/></svg>Start a meeting</a><button aria-expanded="false" id="join">Join a meeting</button></nav>
+<form hidden><input type="url" required aria-label="Invitation link" placeholder="Paste the invitation link" autocomplete="off"><button>Join</button></form>
+<div id="error" role="alert"></div>
+<small>Hosting starts at $10 per hour for up to 100 people. Guests join free.</small></main>
+<footer><span>Meet4Biz by Orendrix</span><a href="/host/">Scheduled meetings</a></footer></body></html>

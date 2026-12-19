@@ -119,3 +119,7 @@ form.onsubmit=async e=>{
     send.innerHTML=label
   }
 }
+if(new URLSearchParams(location.search).get('request')==='private'){
+ history.replaceState(null,'',location.pathname)
+ one('header [data-request]').click()
+}

@@ -1,4 +1,4 @@
-// Deployed independently on both /api/coaching routes. No submission database.
+// Store inquiries only in the private coaching studio when its database is bound.
 const origins = new Set(['https://tituspaine.com','https://www.tituspaine.com'])
 const reply = (status, ok=false) => Response.json({ok},{status,headers:{'Cache-Control':'no-store'}})
 export default {
@@ -19,6 +19,13 @@ export default {
         name.length>80 || email.length>254 || topic.length>800 ||
         /[\r\n\0]/.test(name+email) ||
         !/^[a-z0-9_+.%'-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)) return reply(400)
+    let saved=false
+    if(env.DB){
+      try{
+        await env.DB.prepare('INSERT INTO leads(id,name,email,topic,format,created) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),name,email,topic,format,Date.now()).run()
+        saved=true
+      }catch{}
+    }
     try {
       await env.EMAIL.send({
         from:{email:'requests@coaching.tituspaine.com',name:'Titus Paine Coaching'},
@@ -26,6 +33,6 @@ export default {
         text:[format,'Name: '+name,'Reply address: '+email,'','Session goals and availability',topic].join('\n')
       })
       return reply(200,true)
-    } catch {return reply(503)}
+    } catch {return saved?reply(200,true):reply(503)}
   }
 }
