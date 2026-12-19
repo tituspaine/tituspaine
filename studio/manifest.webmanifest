@@ -1,0 +1,16 @@
+{
+ "name": "Titus Paine Studio",
+ "short_name": "Studio",
+ "description": "Bookings, payments and notes for Titus Paine coaching.",
+ "id": "/studio/",
+ "start_url": "/studio/",
+ "scope": "/studio/",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#141414",
+ "icons": [
+  {"src": "/studio/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "/studio/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "/studio/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

@@ -1,0 +1,43 @@
+{
+  // Booking, payment, studio and video-call API for tituspaine.com (Cloudflare Worker "meet4biz-next").
+  // Deployed by Cloudflare Workers Builds when server/ changes on main: npx wrangler deploy -c server/wrangler.jsonc
+  // Secrets (OWNER, INBOX, STRIPE_SIGNING, SFU_SECRET, TURN_SECRET, VAPID_PRIVATE, VAPID_PUBLIC) live in Cloudflare only.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "meet4biz-next",
+  "main": "studio.mjs",
+  "compatibility_date": "2026-09-16",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {"pattern": "tituspaine.com/api/coach/*", "zone_name": "tituspaine.com"},
+    {"pattern": "tituspaine.com/api/coaching", "zone_name": "tituspaine.com"},
+    {"pattern": "tituspaine.com/host/*", "zone_name": "tituspaine.com"}
+  ],
+  "triggers": {"crons": ["*/10 * * * *"]},
+  "d1_databases": [{"binding": "DB", "database_name": "titus-coaching-studio", "database_id": "f4ed3bbe-4493-4da3-88dc-3880e15b6b39"}],
+  "send_email": [{"name": "EMAIL"}],
+  "services": [{"binding": "WEB", "service": "tituspaine"}],
+  "ratelimits": [
+    {"name": "API_LIMIT", "namespace_id": "980893", "simple": {"limit": 160, "period": 60}},
+    {"name": "AUTH_LIMIT", "namespace_id": "980891", "simple": {"limit": 8, "period": 60}},
+    {"name": "LIMIT", "namespace_id": "980894", "simple": {"limit": 5, "period": 60}},
+    {"name": "ROOM_LIMIT", "namespace_id": "980892", "simple": {"limit": 450, "period": 60}}
+  ],
+  "vars": {
+    "COACH_LINK": "plink_1UoCMxHWjcM7VXjOx4Rw1Ei3",
+    "COACH_URL": "https://buy.stripe.com/eVqeVd21GgCb1FHcGreUU00",
+    "SFU_ID": "06de21944d1071b90ac3e95a5818ebf7",
+    "TURN_ID": "da10dcee95743aab1e6682c3afac0871",
+    "HOST_LINKS": {
+      "1000": {"id": "plink_1UoCN1HWjcM7VXjOxeOuQzpZ", "url": "https://buy.stripe.com/28E28r6hWgCb2JLeOzeUU01"},
+      "1500": {"id": "plink_1UoCN2HWjcM7VXjO5cMQXvcu", "url": "https://buy.stripe.com/6oU6oHayc71B98935ReUU02"},
+      "2000": {"id": "plink_1UoCN3HWjcM7VXjOwc8AGCFT", "url": "https://buy.stripe.com/28E3cveOsfy7701fSDeUU03"},
+      "2500": {"id": "plink_1UoCN4HWjcM7VXjO1T2GSN7X", "url": "https://buy.stripe.com/3cIeVd35K0Dd5VX21NeUU04"},
+      "3000": {"id": "plink_1UoCN5HWjcM7VXjOKsG1yHAm", "url": "https://buy.stripe.com/9B614naycclVdopbCneUU05"},
+      "4000": {"id": "plink_1UoCN8HWjcM7VXjObFa39xxJ", "url": "https://buy.stripe.com/eVq6oH5dSfy798949VeUU06"},
+      "4500": {"id": "plink_1UoCN9HWjcM7VXjOW5QyCYk0", "url": "https://buy.stripe.com/cNidR90XCgCbestfSDeUU07"},
+      "5000": {"id": "plink_1UoCN9HWjcM7VXjOyevnbLdB", "url": "https://buy.stripe.com/28EcN5gWAadN845bCneUU08"},
+      "6000": {"id": "plink_1UoCNAHWjcM7VXjOYbqD8ztS", "url": "https://buy.stripe.com/5kQ4gz5dS2LlfwxayjeUU09"}
+    }
+  }
+}

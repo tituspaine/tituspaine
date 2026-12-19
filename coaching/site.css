@@ -53,13 +53,17 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.03em;line-height:1;text-wrap:
 
 /* Photographs */
 .plate{margin:0}
-.plate img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--soft)}
+.plate img{width:100%;aspect-ratio:4/3;object-fit:cover;
+ -webkit-mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);
+ -webkit-mask-composite:source-in;
+ mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);
+ mask-composite:intersect}
+.hero-plate{margin-top:clamp(8px,2vw,24px)}
 .hero-plate img{object-position:48% 30%}
 @media(min-width:760px){.hero-plate img{aspect-ratio:21/10}}
-figcaption{font-size:14px;line-height:1.45;color:var(--mute);padding-top:12px}
 
 /* The hour */
-.hour{background:var(--ink);color:#fff;margin-top:clamp(56px,8vw,120px);padding-block:clamp(56px,8vw,112px)}
+.hour{background:var(--ink);color:#fff;margin-top:clamp(40px,6vw,96px);padding-block:clamp(56px,8vw,112px)}
 .section-head{display:grid;gap:18px;margin-bottom:clamp(36px,5vw,64px)}
 .section-head h2{font-size:clamp(36px,5.6vw,72px);letter-spacing:-.04em;line-height:.98}
 .section-head p{font-size:clamp(18px,1.6vw,21px);max-width:44ch}

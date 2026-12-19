@@ -1,4 +1,5 @@
 // Store inquiries only in the private coaching studio when its database is bound.
+import {notifyOwner} from './push.mjs'
 const origins = new Set(['https://tituspaine.com','https://www.tituspaine.com'])
 const reply = (status, ok=false) => Response.json({ok},{status,headers:{'Cache-Control':'no-store'}})
 export default {
@@ -24,6 +25,7 @@ export default {
       try{
         await env.DB.prepare('INSERT INTO leads(id,name,email,topic,format,created) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),name,email,topic,format,Date.now()).run()
         saved=true
+        await notifyOwner(env,'New note from '+name,format+': '+topic.replace(/\s+/g,' ').slice(0,140))
       }catch{}
     }
     try {

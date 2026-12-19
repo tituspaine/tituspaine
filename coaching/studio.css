@@ -80,3 +80,8 @@ a{color:var(--blue)}
  .row h1{font-size:32px}
  .row button.primary{padding:10px 12px}
 }
+#alerts{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--ink);color:#fff;border-radius:8px;box-shadow:0 10px 30px rgb(0 0 0/.25);z-index:5}
+#alerts[hidden]{display:none}
+#alerts p{margin:0;flex:1;font-size:15px;line-height:1.35}
+#alerts button{flex:none;background:#fff;color:var(--ink);border-color:#fff;font-weight:650}
+#alerts button[hidden]{display:none}
