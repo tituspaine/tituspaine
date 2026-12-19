@@ -1,9 +1,9 @@
-/* Titus Paine — public site. One typeface (Libre Franklin), ink on white, one red for action. */
+/* Titus Paine — public site. One typeface (Libre Franklin), black and white only. */
 @font-face{font-family:Franklin;src:url(/coaching/franklin.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:Franklin;src:url(/coaching/franklin-italic.woff2) format('woff2');font-weight:100 900;font-style:italic;font-display:swap}
 :root{
  --paper:#fff;--ink:#141414;--mute:#5a5a58;--hair:#dcdcd8;--soft:#f3f3f1;
- --red:#c8102e;--red-dark:#9f0c24;
+ --red:#141414;--red-dark:#3a3a38;
  --gutter:clamp(20px,4.2vw,56px);--max:1280px;
  color-scheme:light
 }
@@ -71,13 +71,13 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.03em;line-height:1;text-wrap:
 .steps{list-style:none;margin:0;padding:0;counter-reset:none}
 .steps li{display:grid;gap:8px;padding-block:26px;border-top:1px solid rgba(255,255,255,.28)}
 .steps li:last-child{border-bottom:1px solid rgba(255,255,255,.28)}
-.steps time{font-size:15px;font-weight:600;color:#ff8a98;letter-spacing:.01em}
+.steps time{font-size:15px;font-weight:600;color:#fff;letter-spacing:.01em}
 .steps h3{font-size:clamp(24px,2.6vw,34px);letter-spacing:-.025em;line-height:1.08}
 .steps p{color:#d2d2cf;max-width:46ch}
 @media(min-width:900px){
  .section-head{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:end;column-gap:var(--gutter)}
  .steps li{grid-template-columns:2fr 5fr 5fr;column-gap:var(--gutter);align-items:baseline;padding-block:34px}
- .steps time{font-size:clamp(22px,2vw,28px);font-weight:500;color:#ff8a98}
+ .steps time{font-size:clamp(22px,2vw,28px);font-weight:500;color:#fff}
 }
 
 /* Ways to work */
