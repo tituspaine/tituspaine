@@ -94,7 +94,7 @@ async function availability(focus=false){
   months=[]
   const slots=result.slots.filter(s=>s.start>Date.now()&&s.end>s.start&&Number.isFinite(s.price)).sort((a,b)=>a.start-b.start)
   if(!slots.length){
-   status('By request.','There are no open times on the calendar right now. Titus can arrange a session by email.',null,true)
+   status('No open times right now.','The calendar is full at the moment. Send me a note and I’ll find a time with you by email.',null,true)
    return
   }
   for(const slot of slots){
@@ -118,7 +118,7 @@ function details(s){
  el('summary').textContent=s.title+' · '+minutes(s)+' · '+money(s.price)+' USD'
  const through=dayLabel(s.start)===dayLabel(s.end)?'':dayLabel(s.end)+' '
  el('when').textContent=dayLabel(s.start)+' · '+time(s.start)+' – '+through+time(s.end)
- el('terms').textContent=canPay?'This online session includes applicable tax. Complete payment within 20 minutes using the same email. Orendrix will email the meeting link once confirmed.':'No payment is due here. Titus will follow up by email to confirm the time and arrange payment.'
+ el('terms').textContent=canPay?'This online session includes applicable tax. Complete payment within 20 minutes using the same email. You’ll get the meeting link by email once it’s confirmed.':'No payment is due here. I’ll follow up by email to confirm the time and arrange payment.'
  send.textContent=canPay?'Continue to payment · '+money(s.price):'Request this time'
  el('details').focus()
 }
@@ -141,7 +141,7 @@ form.onsubmit=async event=>{
  try{
   const result=await api('book',{...data,id:selected.id})
   if(result.requested===true){
-   status('Request received.','Titus will follow up by email to confirm the time. No payment has been taken.')
+   status('Request received.','I’ll follow up by email to confirm the time. No payment has been taken.')
    form.reset()
    return
   }
@@ -152,7 +152,7 @@ form.onsubmit=async event=>{
   el('issue').textContent=error.publicError||'The request could not be confirmed. Please check your email before trying again.'
   if(error.publicError){
    const refresh=makeButton('Refresh availability',()=>availability(true))
-   refresh.className='link'
+   refresh.className='text-link'
    el('issue').append(refresh)
   }
  }finally{
@@ -167,16 +167,16 @@ async function receipt(id){
   try{
    const r=await api('receipt?id='+encodeURIComponent(id))
    if(r.review===true){
-    status('A review is needed.','The meeting time has not been confirmed. Please email Titus with the original booking address before making another payment.')
+    status('A review is needed.','The meeting time has not been confirmed. Please email me from the original booking address before making another payment.')
     return
    }
    if(r.confirmed===true){
-    status('Session confirmed.','Check the booking email for the private meeting link. If it does not arrive, please contact Titus.')
+    status('Session confirmed.','Check the booking email for the private meeting link. If it doesn’t arrive, email contact@tituspaine.com.')
     return
    }
   }catch{break}
  }
- status('Awaiting confirmation.','Please check the booking email or retry verification. If payment has already gone through, contact Titus before trying to pay again.',()=>receipt(id))
+ status('Awaiting confirmation.','Please check the booking email or retry verification. If payment has already gone through, email contact@tituspaine.com before trying to pay again.',()=>receipt(id))
  el('retry').textContent='Check again'
 }
 const paid=new URLSearchParams(location.search).get('paid')

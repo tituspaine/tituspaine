@@ -3,43 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f8f5ed">
+<meta name="theme-color" content="#ffffff">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Private AI coaching | Titus Paine</title>
+<title>Book an hour | Titus Paine</title>
 <link rel="icon" href="/coaching/mark.svg" type="image/svg+xml">
-<link rel="preload" href="/coaching/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/coaching/italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/coaching/style.css">
+<link rel="preload" href="/coaching/franklin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/coaching/site.css">
 <link rel="stylesheet" href="/coaching/book.css">
 <script defer src="/coaching/book.js"></script>
 </head>
 <body>
-<header class="wrap">
- <a class="brand" href="/"><svg aria-hidden="true" viewBox="0 0 56 54"><path fill="currentColor" d="M3 3h39l2 12h-1q-3-10-13-10h-4v30q0 5 6 5v1H12v-1q6 0 6-5V5h-4Q5 5 2 15H1z"/><path fill="currentColor" d="M27 15h13c20 0 19 21 2 21h-5v9q0 5 6 5v1H25v-1q5 0 5-5V21q0-5-3-5zm10 2v17h4c9 0 10-17 0-17z"/></svg>Titus Paine</a>
- <a href="/#coaching">Back to coaching</a>
+<header class="masthead">
+ <div class="wrap">
+  <a class="name" href="/">Titus Paine</a>
+  <a class="back" href="/#coaching">Back</a>
+ </div>
 </header>
-<main class="wrap">
+<main class="wrap booking">
  <div class="preface">
-  <p class="label">Private video call</p>
-  <h1>One-on-one <br>with <em>Titus.</em></h1>
-  <p>Bring a task that keeps taking too long. Titus will help turn it into a repeatable routine using AI.</p>
+  <h1>Book an hour.</h1>
+  <p>Pick a time that works for you. Bring one task that keeps taking too long, and we&rsquo;ll hand it to AI together.</p>
+  <p class="terms num"><span>$200 &middot;</span> <span>60 minutes &middot;</span> <span>Private video call</span></p>
  </div>
  <section aria-label="Schedule a coaching session">
   <div id="notice" role="status">
    <h2 id="headline">Checking availability…</h2>
    <p id="message"></p>
    <noscript>To arrange a session, email <a href="mailto:contact@tituspaine.com">contact@tituspaine.com</a>.</noscript>
-   <a class="link" id="ask" href="/?request=private" hidden>Request a different time</a>
-   <button type="button" class="link" hidden id="retry">Try again</button>
+   <a class="action" id="ask" href="/?request=private" hidden>Request a time</a>
+   <button type="button" class="text-link" hidden id="retry">Try again</button>
   </div>
   <div hidden id="picker">
-   <h2 id="choose" tabindex="-1">Choose a <em>time.</em></h2>
+   <h2 id="choose" tabindex="-1">Choose a time.</h2>
    <p class="zone">Times shown in <strong id="timezone"></strong></p>
    <div class="chooser">
     <h3 id="month"></h3>
-    <button type="button" id="previous" aria-label="Previous available month">←</button>
-    <button type="button" id="next" aria-label="Next available month">→</button>
+    <button type="button" id="previous" aria-label="Previous available month">&larr;</button>
+    <button type="button" id="next" aria-label="Next available month">&rarr;</button>
    </div>
    <div class="week" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
    <div id="calendar" role="group" aria-labelledby="month"></div>
@@ -47,15 +48,15 @@
    <div id="times" role="group" aria-labelledby="date"></div>
   </div>
   <form hidden>
-   <h2 id="details" tabindex="-1">Session <em>details.</em></h2>
-   <button type="button" class="link" id="change">Change time</button>
+   <h2 id="details" tabindex="-1">Your details.</h2>
    <p id="summary"></p>
    <p id="when"></p>
+   <button type="button" class="text-link" id="change">Change time</button>
    <div class="fields">
     <label>Name<input name="name" type="text" maxlength="80" autocomplete="name" required pattern=".*\S.*"></label>
     <label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
    </div>
-   <label>What could Titus help with?<textarea rows="3" maxlength="600" name="topic" required placeholder="A task, a goal, or a question…"></textarea></label>
+   <label>What should we work on?<textarea rows="3" maxlength="600" name="topic" required placeholder="A task, a goal or a question"></textarea></label>
    <p class="note" id="terms"></p>
    <p id="issue" role="alert"></p>
    <button class="action" type="submit"></button>
