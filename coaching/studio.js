@@ -88,7 +88,7 @@ function render(){
   $('.filter').oninput=search;search()
  }else{
   const payments=data.payments||[]
-  view.innerHTML='<p class="money">'+dollars(payments.filter(p=>p.state==='paid').reduce((n,p)=>n+p.amount,0))+'</p><p class="sub">Total of payments marked paid · Tax included · Before fees</p><h3 class="key">Transactions</h3>'+rows(payments,p=>'<div class="entry"><time>'+day(p.created)+'</time><div>'+escapeHTML(p.email)+'<p class="sub">'+escapeHTML(p.state)+' · '+escapeHTML(p.id)+'</p></div><strong>'+dollars(p.amount)+'</strong></div>','No payments yet.')
+  view.innerHTML='<p class="money">'+dollars(payments.filter(p=>p.state==='paid').reduce((n,p)=>n+p.amount,0))+'</p><p class="sub">Total of payments marked paid · Tax included · Before fees</p>'+(studio?'<p><a class="invoices" href="https://signup.orendrix.com/account/developer/customers/education" target="_blank" rel="noopener noreferrer">Create or send an invoice</a></p>':'')+'<h3 class="key">Transactions</h3>'+rows(payments,p=>'<div class="entry"><time>'+day(p.created)+'</time><div>'+escapeHTML(p.email)+'<p class="sub">'+escapeHTML(p.ref==='invoice'?'Invoice '+p.state:p.state)+' · '+escapeHTML(p.id)+'</p></div><strong>'+dollars(p.amount)+'</strong></div>','No payments yet.')
  }
 }
 async function load(){

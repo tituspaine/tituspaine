@@ -49,10 +49,11 @@ function times(label){
  const slots=dates.get(label)
  const multiple=new Set(slots.map(s=>s.title)).size>1
  for(const s of slots){
-  const b=makeButton('',()=>details(s))
+  const b=makeButton('',s.booked?null:()=>details(s))
   const line=document.createElement('span'), rate=document.createElement('span')
   line.textContent=time(s.start)
-  rate.textContent=(multiple?s.title+' · ':'')+minutes(s)+' · '+money(s.price)
+  rate.textContent=s.booked?'Booked':(multiple?s.title+' · ':'')+minutes(s)+' · '+money(s.price)
+  if(s.booked){b.disabled=true;b.className='booked';b.setAttribute('aria-label',time(s.start)+', booked')}
   b.append(line,rate)
   choices.append(b)
  }
@@ -75,6 +76,7 @@ function calendar(index){
   if(dates.has(label)){
    const b=makeButton(n,()=>times(label))
    b.setAttribute('aria-label',label)
+   if(dates.get(label).every(s=>s.booked)){b.className='full';b.title='Booked'}
    grid.append(b)
   }else{
    const unavailable=document.createElement('span')
@@ -83,7 +85,8 @@ function calendar(index){
    grid.append(unavailable)
   }
  }
- times(dayLabel(first))
+ const open=[...dates.keys()].find(label=>dates.get(label).some(s=>!s.booked)&&monthLabel(dates.get(label)[0].start)===monthLabel(first))
+ times(open||[...dates.keys()].find(label=>monthLabel(dates.get(label)[0].start)===monthLabel(first))||dayLabel(first))
 }
 async function availability(focus=false){
  status('Checking availability…','')
