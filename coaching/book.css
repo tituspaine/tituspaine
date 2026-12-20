@@ -36,3 +36,6 @@ small{display:block;border-top:1px solid var(--hair);margin-top:36px;padding-top
 small a{color:var(--ink);text-underline-offset:4px}
 @media(min-width:960px){.booking{grid-template-columns:5fr 6fr;column-gap:calc(var(--gutter)*2);align-items:start}.preface{position:sticky;top:32px}}
 @media(max-width:540px){.fields{grid-template-columns:1fr}#times{grid-template-columns:repeat(2,minmax(0,1fr))}#calendar,.week{gap:4px}#calendar span,#calendar button{height:42px}}
+#times button.booked{border-style:dashed;color:var(--ink);opacity:.45;cursor:default;background:#fff}
+#times button.booked:hover{background:#fff;color:var(--ink)}
+#calendar button.full{border-style:dashed}

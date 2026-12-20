@@ -77,7 +77,10 @@ let id
  assert.ok(paid.url,'checkout path enabled')
  assert.equal(row(id).status,'hold')
  assert.ok((await request('book',booking,'')).status>=400)
- assert.equal((await ok('slots',undefined,'')).slots.length,0)
+ const held=(await ok('slots',undefined,'')).slots
+ assert.equal(held.length,1,'a time being paid for stays on the calendar')
+ assert.equal(held[0].booked,true)
+ assert.ok(!held[0].id&&!held[0].email&&!held[0].name&&!held[0].topic,'booked times reveal nothing about the buyer')
  const block={...details,mode:'block',duration:90,start:date+3*hour}
  await ok('create',block)
  const blockID=get('SELECT * FROM calls WHERE start=?',block.start).id
@@ -211,4 +214,50 @@ console.log('PASS refunded state, disabled room')
  assert.equal(row('session_expired').status,'open')
  assert.equal(row('session_expired').email,'')
  console.log('PASS late payment, refund before checkout, mismatched booking email, expired hold release')
+}
+
+{
+ // A bought time shows as booked to everyone and can't be bought again.
+ const t=Date.now(),start=date+200*hour
+ db.prepare("INSERT INTO calls (id,owner,hostName,title,start,end,status,price,name,email,ref,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").run('open_a',owner,'Titus Paine','Private AI coaching',start,start+hour,'open',20000,'','','ref_open_a',t,t)
+ const first=await ok('book',{id:'open_a',name:'First',email:'first@example.org',topic:'Agents'},'')
+ assert.ok(first.url)
+ const second=await request('book',{id:'open_a',name:'Second',email:'second@example.org',topic:'Agents'},'')
+ assert.equal(second.status,409,'second buyer is turned away while the first pays')
+ await stripe(row('open_a'),{id:'cs_open_a',payment_intent:'pi_open_a',customer_details:{email:'first@example.org'}})
+ assert.equal(row('open_a').status,'confirmed')
+ const shown=(await ok('slots',undefined,'')).slots.find(s=>s.start===start)
+ assert.equal(shown.booked,true)
+ assert.ok(!shown.id)
+ assert.equal((await request('book',{id:'open_a',name:'Third',email:'third@example.org',topic:'Agents'},'')).status,409)
+ // Private studio meetings (no price) never appear on the public calendar.
+ db.prepare("INSERT INTO calls (id,owner,hostName,title,start,end,status,price,name,email,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").run('private_m',owner,'Titus Paine','Private board call',start+5*hour,start+6*hour,'confirmed',0,'Board','b@example.org',t,t)
+ assert.ok(!(await ok('slots',undefined,'')).slots.some(s=>s.title==='Private board call'))
+ console.log('PASS booked times shown, no overbooking, private meetings hidden')
+}
+{
+ // Invoices from the Orendrix invoices page: payment recorded once, other invoices ignored.
+ const invoice={object:'invoice',id:'in_TESTpaid1',metadata:{source:'orendrix_education_crm'},currency:'usd',amount_paid:35000,customer_email:'Buyer@Example.org',customer_name:'Buyer',number:'ORX-0001',payment_intent:'pi_invoice1'}
+ await stripe({},invoice,{type:'invoice.paid'})
+ await stripe({},invoice,{type:'invoice.paid'})
+ const rec=get("select * from payments where id='in_TESTpaid1'")
+ assert.equal(rec.state,'paid');assert.equal(rec.amount,35000);assert.equal(rec.ref,'invoice');assert.equal(rec.email,'buyer@example.org')
+ assert.equal(get("select count(1) n from payments where id='in_TESTpaid1'").n,1)
+ await stripe({},{...invoice,id:'in_TESTsubscription',metadata:{}},{type:'invoice.paid'})
+ assert.equal(get("select count(1) n from payments where id='in_TESTsubscription'").n,0,'Business plan invoices are not coaching payments')
+ await stripe({},{...invoice,id:'in_TESTfail'},{type:'invoice.payment_failed'})
+ assert.equal(get("select count(1) n from payments where id='in_TESTfail'").n,0)
+ console.log('PASS invoice paid recorded once, unrelated invoices ignored')
+}
+{
+ // One reminder per confirmed session, about an hour ahead; moving the session re-arms it.
+ const t=Date.now(),soon=t+50*60000
+ db.prepare("INSERT INTO calls (id,owner,hostName,title,start,end,status,price,name,email,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").run('soon_1',owner,'Titus Paine','Private AI coaching',soon,soon+hour,'confirmed',20000,'Soon','soon@example.org',t,t)
+ db.prepare("INSERT INTO calls (id,owner,hostName,title,start,end,status,price,name,email,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").run('later_1',owner,'Titus Paine','Private AI coaching',t+5*hour,t+6*hour,'confirmed',20000,'Later','later@example.org',t,t)
+ const {remind}=await import('../server/studio.mjs')
+ assert.ok(await remind(env,t)>=1)
+ assert.ok(row('soon_1').reminded)
+ assert.equal(row('later_1').reminded,null)
+ assert.equal(await remind(env,t),0,'no second reminder')
+ console.log('PASS session reminders')
 }

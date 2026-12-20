@@ -15,6 +15,7 @@ function reply(body,status=200,cookie){
  if(cookie)headers['Set-Cookie']='__Host-studio='+cookie+'; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age='+(cookie==='clear'?0:604800)
  return Response.json(body,{status,headers})
 }
+const dollars=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format((Number(cents)||0)/100)
 const mail=(env,to,subject,text)=>env.EMAIL.send({from:{email:'requests@coaching.tituspaine.com',name:'Titus Paine · Orendrix'},to,subject,text})
 function when(start){
  return new Intl.DateTimeFormat('en-US',{dateStyle:'full',timeStyle:'short',timeZone:'America/New_York'}).format(start)+' (Eastern time)'
@@ -52,6 +53,17 @@ async function verifyStripe(req,env){
     query(env,"UPDATE calls SET status=CASE WHEN ?='partial' THEN status ELSE ? END,updated=? WHERE invoice IN (SELECT id FROM payments WHERE intent=?)",kind,kind,now,s.payment_intent)
    ])
   }
+  return reply({received:true})
+ }
+ // Invoices made from the private Orendrix invoices page: record the payment here and alert the owner's devices.
+ if(['invoice.paid','invoice.payment_failed'].includes(evt.type)){
+  if(s.object!=='invoice'||s.metadata?.source!=='orendrix_education_crm'||s.currency!=='usd'||!/^in_[A-Za-z0-9]{1,80}$/.test(s.id||''))return reply({received:true})
+  const who=String(s.customer_name||s.customer_email||'A customer').slice(0,80),label=s.number?' · '+String(s.number).slice(0,40):''
+  if(evt.type==='invoice.paid'){
+   const amount=Number.isSafeInteger(s.amount_paid)?s.amount_paid:0
+   const r=await query(env,"INSERT OR IGNORE INTO payments VALUES(?,?,?,?,?,'paid',?)",s.id,typeof s.payment_intent==='string'?s.payment_intent:'','invoice',String(s.customer_email||'').toLowerCase().slice(0,254),amount,now).run()
+   if(r.meta.changes)await notifyOwner(env,'Invoice paid',who+' paid '+dollars(amount)+label)
+  }else await notifyOwner(env,'Invoice payment failed',who+' · '+dollars(s.amount_due||0)+label+'. Stripe will show the reason.')
   return reply({received:true})
  }
  const isHost=!!s.payment_link && Object.values(env.HOST_LINKS||{}).some(l=>l.id===s.payment_link)
@@ -158,7 +170,11 @@ async function handle(req,env){
  check(u.origin!==live,'Not available.',404)
  if(path==='slots'){
   await keepWeekly(env,now,token).catch(()=>{})
-  const slots=await list(env,"SELECT id,title,start,end,price FROM calls WHERE owner=? AND (status='open' OR (status='hold' AND expires<?)) AND start>? ORDER BY start LIMIT 750",env.OWNER,now,now+30*minute)
+  // Open times can be booked. A paid public session, or a time someone is paying for right now, shows as booked.
+  // Booked rows carry no id, name, email or topic.
+  const rows=await list(env,`SELECT id,title,start,end,price,CASE WHEN status='open' OR (status='hold' AND expires<?) THEN 0 ELSE 1 END AS booked FROM calls
+   WHERE owner=? AND capacity=2 AND price>0 AND start>? AND (status='open' OR status='hold' OR status='confirmed') ORDER BY start LIMIT 750`,now,env.OWNER,now)
+  const slots=rows.filter(r=>r.booked||r.start>now+30*minute).map(r=>r.booked?{title:r.title,start:r.start,end:r.end,price:r.price,booked:true}:{id:r.id,title:r.title,start:r.start,end:r.end,price:r.price})
   return reply({slots,payments:!!env.COACH_URL})
  }
  if(path==='book'){
@@ -261,7 +277,7 @@ async function handle(req,env){
  }else if(b.action==='move'){
   const start=b.start,end=start+c.end-c.start
   check(validStart(start,now)&&c.end>now,'Choose a new time for an upcoming meeting.')
-  const changed=await get(env,`UPDATE calls SET start=?,end=?,invited=NULL,updated=?,guest=?,host=? WHERE owner=? AND id=? AND status IN ('open','confirmed','block') AND NOT EXISTS (SELECT 1 FROM calls WHERE owner=? AND id<>? AND start<? AND end>? AND ${active}) RETURNING id`,start,end,now,token(),token(),owner,id,owner,id,end,start)
+  const changed=await get(env,`UPDATE calls SET start=?,end=?,invited=NULL,reminded=NULL,updated=?,guest=?,host=? WHERE owner=? AND id=? AND status IN ('open','confirmed','block') AND NOT EXISTS (SELECT 1 FROM calls WHERE owner=? AND id<>? AND start<? AND end>? AND ${active}) RETURNING id`,start,end,now,token(),token(),owner,id,owner,id,end,start)
   check(changed,'Choose another time or refresh the calendar.',409)
  }else{
   check(['cancel','complete'].includes(b.action))
@@ -269,6 +285,13 @@ async function handle(req,env){
   check(row,'Refresh the calendar before trying again.',409)
  }
  return reply({ok:true})
+}
+// One alert to the owner's devices about an hour before each confirmed private session. Runs every ten minutes.
+export async function remind(env,now=Date.now()){
+ if(!env.OWNER)return 0
+ const due=await list(env,"UPDATE calls SET reminded=? WHERE owner=? AND status='confirmed' AND reminded IS NULL AND start>? AND start<=? RETURNING name,email,title,start",now,env.OWNER,now,now+65*minute)
+ for(const c of due)await notifyOwner(env,'Session in '+Math.max(1,Math.round((c.start-now)/minute))+' minutes',(c.name||c.email||c.title)+' · '+when(c.start))
+ return due.length
 }
 async function sweep(env,now){
  await env.DB.batch([
@@ -285,7 +308,7 @@ export default {
   try{return await handle(req,env)}
   catch(e){return reply({error:e.status?e.message:'Could not complete this request. Please retry.'},e.status||500)}
  },
- async scheduled(event,env){const now=Date.now();await sweep(env,now);await keepWeekly(env,now,token).catch(()=>{})}
+ async scheduled(event,env){const now=Date.now();await sweep(env,now);await keepWeekly(env,now,token).catch(()=>{});await remind(env,now).catch(()=>{})}
 }
 
 async function page(u,env,req){

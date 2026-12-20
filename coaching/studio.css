@@ -85,3 +85,5 @@ a{color:var(--blue)}
 #alerts p{margin:0;flex:1;font-size:15px;line-height:1.35}
 #alerts button{flex:none;background:#fff;color:var(--ink);border-color:#fff;font-weight:650}
 #alerts button[hidden]{display:none}
+.invoices{display:inline-block;margin:6px 0 2px;padding:10px 14px;border:1px solid currentColor;border-radius:2px;color:inherit;text-decoration:none;font-weight:600}
+.invoices:hover{background:var(--ink);color:var(--paper)}
