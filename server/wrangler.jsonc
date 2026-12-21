@@ -24,8 +24,8 @@
     {"name": "ROOM_LIMIT", "namespace_id": "980892", "simple": {"limit": 450, "period": 60}}
   ],
   "vars": {
-    "COACH_LINK": "plink_1UoCMxHWjcM7VXjOx4Rw1Ei3",
-    "COACH_URL": "https://buy.stripe.com/eVqeVd21GgCb1FHcGreUU00",
+    "COACH_LINK": "plink_1Up5YQHWjcM7VXjO99PrkXRO",
+    "COACH_URL": "https://buy.stripe.com/3cI8wP21G99J8455dZeUU0a",
     "SFU_ID": "06de21944d1071b90ac3e95a5818ebf7",
     "TURN_ID": "da10dcee95743aab1e6682c3afac0871",
     "HOST_LINKS": {
