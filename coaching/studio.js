@@ -106,7 +106,7 @@ function creation(lead,now=false){
  const start=Math.max(d.getTime(),Math.ceil((Date.now()+300000)/900000)*900000)
  panel(now?'Start a meeting':studio?'Schedule a session':'Host a meeting','<form id="create">'+
  (studio&&!now?'<label>Calendar entry<select name="mode"><option value="confirmed">Direct invitation</option><option value="open">Public coaching slot · $200</option><option value="block">Block time</option></select></label>':studio?'':input('Host display name','hostName','','required maxlength="60"'))+
- input('Title','title',studio&&!now?'Private AI coaching':'Private meeting','required maxlength="80"')+
+ input('Title','title',studio&&!now?'Private AI consultation':'Private meeting','required maxlength="80"')+
  (now?'<input type="hidden" name="start" value="now">':input('Starts · '+escapeHTML(zone),'start',stamp(start),'type="datetime-local" required'))+
  '<label>Length<select name="duration">'+(studio?[60,15,30,45,90,120,180,240]:[60,120]).map(n=>'<option value="'+n+'">'+n+' minutes</option>').join('')+'</select></label>'+
  '<label id="capacity">Room<select name="capacity">'+('<option value="2">One-on-one video</option>')+[100,200,300,400,500].map(n=>'<option value="'+n+'">Up to '+n+' people</option>').join('')+'</select></label>'+
