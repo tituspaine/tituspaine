@@ -45,7 +45,7 @@ test('keeping weekly hours is idempotent, priced at $200, and never recreates a 
  assert.equal(await keepWeekly(env,now,token),0)
  const rows=db.prepare("SELECT * FROM calls WHERE status='open'").all()
  assert.equal(rows.length,made)
- assert.ok(rows.every(r=>r.price===PRICE&&r.end-r.start===3600000&&r.owner==='owner@example.org'&&r.title==='Private AI coaching'))
+ assert.ok(rows.every(r=>r.price===PRICE&&r.end-r.start===3600000&&r.owner==='owner@example.org'&&r.title==='Private AI consultation'))
  db.prepare("UPDATE calls SET status='cancelled' WHERE start=?").run(rows[0].start)
  assert.equal(await keepWeekly(env,now,token),0)
  assert.equal(db.prepare('SELECT count(*) n FROM calls WHERE start=?').get(rows[0].start).n,1)

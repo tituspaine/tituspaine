@@ -6,7 +6,7 @@ export const WEEKLY=Object.freeze([
  Object.freeze({weekday:6,hour:19,minutes:60})  // Saturday 7–8 pm Eastern
 ])
 export const WEEKS=8
-export const TITLE='Private AI coaching'
+export const TITLE='Private AI consultation'
 export const PRICE=20000
 const minute=60000,day=1440*minute
 const names={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}
