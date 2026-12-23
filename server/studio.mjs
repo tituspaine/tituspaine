@@ -73,11 +73,11 @@ async function verifyStripe(req,env){
  const row=await get(env,'SELECT * FROM calls WHERE ref=?',ref)
  const reversed=s.payment_intent&&await get(env,'SELECT kind FROM refunds WHERE intent=?',s.payment_intent)
  const matches=!reversed&&row&&s.mode==='payment'&&s.currency==='usd'&&s.amount_subtotal===row.price&&s.amount_total===row.price&&validEmail(payer)&&
-   (isHost?row.owner!==env.OWNER&&row.owner===payer:row.owner===env.OWNER&&row.email===payer)
+   (isHost?row.owner!==env.OWNER&&(row.owner.startsWith('pay:')||row.owner===payer):row.owner===env.OWNER&&row.email===payer)
  // The booking and ledger update are serialized together. Late or mismatched payments go to review.
  const batch=[query(env,"INSERT OR IGNORE INTO payments VALUES(?,?,?,?,?,'review',?)",s.id,s.payment_intent||'',ref,payer,s.amount_total,now)]
  if(matches)batch.push(
-  query(env,"UPDATE calls SET status='confirmed',paid=?,invoice=?,guest=?,host=?,updated=? WHERE ref=? AND status='hold' AND expires>=? AND EXISTS (SELECT 1 FROM payments WHERE id=? AND state='review' AND ref=?)",s.amount_total,s.id,token(),token(),now,ref,now,s.id,ref),
+  query(env,"UPDATE calls SET status='confirmed',paid=?,invoice=?,guest=?,host=?,updated=?,email=CASE WHEN owner LIKE 'pay:%' THEN ? ELSE email END WHERE ref=? AND status='hold' AND expires>=? AND EXISTS (SELECT 1 FROM payments WHERE id=? AND state='review' AND ref=?)",s.amount_total,s.id,token(),token(),now,payer,ref,now,s.id,ref),
   query(env,"UPDATE payments SET state='paid' WHERE id=? AND state='review' AND EXISTS(SELECT 1 FROM calls WHERE invoice=?)",s.id,s.id))
  const result=await env.DB.batch(batch)
  if(result[0].meta.changes){
@@ -86,7 +86,9 @@ async function verifyStripe(req,env){
    if(isHost&&c.start<c.created+minute){await query(env,'UPDATE calls SET start=?,end=? WHERE id=?',now,now+(c.end-c.start),c.id).run();c.start=now}
    if(!isHost)await invite(env,c).catch(()=>{})
    if(!isHost)await notifyOwner(env,'Session booked and paid',(c.name||c.email)+' · '+when(c.start))
-   await mail(env,c.owner,'Payment received · '+c.title,when(c.start)+'\nManage the session and invitations at '+(isHost?'https://meet4biz.com/host/':origin+'/studio/')).catch(()=>{})
+   // A room bought without an account: the payer gets the host and guest links by email, in case they close the page.
+   if(c.owner.startsWith('pay:'))await mail(env,payer,'Your Meet4Biz room is ready','Your room for up to '+c.capacity+' people is paid and open now for '+Math.round((c.end-c.start)/minute)+' minutes.\n\nJoin as host (keep this link private):\n'+roomLink(c,'host')+'\n\nGuest link to share:\n'+roomLink(c,'guest'),'Meet4Biz').catch(()=>{})
+   else await mail(env,c.owner,'Payment received · '+c.title,when(c.start)+'\nManage the session and invitations at '+(isHost?'https://meet4biz.com/host/':origin+'/studio/')).catch(()=>{})
   }else{await notifyOwner(env,'Payment needs review','A payment did not match an open time. Check the studio before confirming or refunding.');await mail(env,env.OWNER,'Coaching payment needs review','A payment did not match an active slot. Review '+s.id+' in Stripe and '+origin+'/studio/ before confirming or refunding.').catch(()=>{})}
  }
  return reply({received:true})
@@ -165,12 +167,13 @@ async function room(path,body,env){
 }
 
 const live='https://livecall.meet4biz.com',home='https://meet4biz.com'
+const roomLink=(c,role)=>live+(c.capacity>2?'/live/':'/meet/')+(role==='guest'?'?open#'+c.guest:'#'+c.host)
 const validStart=(start,now)=>Number.isSafeInteger(start)&&start>now-120000&&start<now+730*day
 const active="(status IN ('confirmed','block','open') OR (status='hold' AND expires>unixepoch()*1000))"
 function checkout(base,ref,email){
  const u=new URL(base)
  u.searchParams.set('client_reference_id',ref)
- u.searchParams.set('prefilled_email',email)
+ if(email)u.searchParams.set('prefilled_email',email)
  return reply({url:u.href})
 }
 async function handle(req,env){
@@ -181,7 +184,7 @@ async function handle(req,env){
  if(!u.pathname.startsWith('/api/coach/'))return page(u,env,req)
  const ip=req.headers.get('cf-connecting-ip')||'unknown'
  if(path==='stripe'&&u.origin===origin&&req.method==='POST')return verifyStripe(req,env)
- const read=['slots','receipt','dashboard'].includes(path)
+ const read=['slots','receipt','dashboard','claim'].includes(path)
  check(req.method===(read?'GET':'POST'),'Invalid method.',405)
  if(!read){
   check(req.headers.get('origin')===u.origin&&req.headers.get('content-type')?.split(';')[0]==='application/json','Use the original page.',403)
@@ -221,6 +224,20 @@ async function handle(req,env){
   check(u.origin===home,'Not available.',404)
   const hostName=clean(b.hostName,60)
   check(!/[\r\n]/.test(hostName),'Check the name.')
+  if(b.kind==='paid'){
+   // Pay as you go: one payment for one room, no account and no subscription. Stripe confirms it, then the links work.
+   const capacity=Number(b.capacity),duration=Number(b.duration)
+   check([100,200,300,400,500].includes(capacity)&&[60,120].includes(duration),'Choose a room size and length.')
+   const price=(500+capacity*5)*(duration/60)
+   check(env.HOST_LINKS?.[price],'Choose a different room size or length.')
+   const owner='pay:'+(await hash('meet4biz-pay:'+ip)).slice(0,32)
+   const today=await get(env,'SELECT count(*) AS n FROM calls WHERE owner=? AND created>?',owner,now-day)
+   check(today.n<FREE.openPerDay,'Too many rooms started from this network today. Try again tomorrow.',429)
+   const ref=token()
+   await query(env,`INSERT INTO calls(id,owner,hostName,title,start,end,status,price,ref,expires,guest,host,created,updated,capacity,free)
+     VALUES(?,?,?,?,?,?,'hold',?,?,?,?,?,?,?,?,0)`,crypto.randomUUID(),owner,hostName,'Group meeting',now,now+duration*minute,price,ref,now+hour,token(),token(),now,now,capacity).run()
+   return checkout(env.HOST_LINKS[price].url,ref,'')
+  }
   const group=b.kind==='group',capacity=group?FREE.groupPeople:2,duration=group?FREE.groupMinutes:FREE.oneOnOne.at(-1)
   const owner='open:'+(await hash('meet4biz-open:'+ip)).slice(0,32)
   const today=await get(env,'SELECT count(*) AS n FROM calls WHERE owner=? AND created>?',owner,now-day)
@@ -235,6 +252,17 @@ async function handle(req,env){
     VALUES(?,?,?,?,?,?,'confirmed',0,?,?,?,?,?,?,1)`,id,owner,hostName,title,now,now+duration*minute,token(),guest,host,now,now,capacity).run()
   const room=live+(group?'/live/':'/meet/')
   return reply({host:room+'#'+host,guest:room+'?open#'+guest,title,minutes:duration,group})
+ }
+ // After paying for a room without an account, Stripe sends the buyer back with the checkout ID, which only they hold.
+ if(path==='claim'){
+  check(u.origin===home,'Not available.',404)
+  const id=u.searchParams.get('id')||''
+  check(/^cs_(live|test)_[A-Za-z0-9_]{10,200}$/.test(id),'Check the payment link.')
+  const c=await get(env,"SELECT * FROM calls WHERE invoice=? AND status='confirmed'",id)
+  if(c&&!c.owner.startsWith('pay:'))return reply({state:'account'})
+  if(c)return reply({state:'paid',host:roomLink(c,'host'),guest:roomLink(c,'guest'),capacity:c.capacity,end:c.end})
+  const p=await get(env,'SELECT state FROM payments WHERE id=?',id)
+  return reply({state:p?'review':'waiting'})
  }
  if(path==='receipt'){
   const p=await get(env,'SELECT state FROM payments WHERE id=?',u.searchParams.get('id')||'')
@@ -377,7 +405,7 @@ export async function sendTranscripts(env,now=Date.now()){
   if(text.length>180000)text=text.slice(0,180000)+'\n\n[The transcript is longer than one email. Download the full transcript from the meeting page.]'
   const meet=c.owner!==env.OWNER
   const intro='Transcript of '+c.title+'. It was made from each speaker’s own microphone while transcription was on, so it may miss or mishear some words.\n\n'
-  for(const to of [...new Set([c.owner,c.assistant].filter(validEmail))]){
+  for(const to of [...new Set([c.owner,c.assistant,c.owner.startsWith('pay:')?c.email:''].filter(validEmail))]){
    await mail(env,to,'Transcript · '+c.title,intro+text,meet?'Meet4Biz':undefined).then(()=>sent++).catch(()=>{})
   }
  }

@@ -446,6 +446,43 @@ console.log('PASS refunded state, disabled room')
  console.log('PASS meetings without an account: host name only, guest nickname, per-network limits, host controls')
 }
 {
+ // Pay as you go: a large room bought with no account. Stripe's confirmation opens it; the checkout ID returns the links.
+ hostMode=true
+ const ip={'cf-connecting-ip':'192.0.2.150'}
+ assert.equal((await request('start',{hostName:'Big Host',kind:'paid',capacity:150,duration:60},'',ip)).status,400)
+ const go=(await request('start',{hostName:'Big Host',kind:'paid',capacity:200,duration:120},'',ip)).body
+ const u=new URL(go.url),ref=u.searchParams.get('client_reference_id')
+ assert.equal(u.origin+u.pathname,'https://buy.stripe.com/local3000');assert.ok(!u.searchParams.has('prefilled_email'))
+ let c=get('SELECT * FROM calls WHERE ref=?',ref)
+ assert.equal(c.status,'hold');assert.equal(c.price,3000);assert.equal(c.capacity,200);assert.ok(c.owner.startsWith('pay:'))
+ hostMode=false
+ assert.equal((await request('group/join',{token:c.host,device:crypto.randomUUID(),name:'Early'})).status,403,'unpaid room stays closed')
+ hostMode=true
+ assert.equal((await ok('claim?id=cs_test_paygo_123456')).state,'waiting')
+ hostMode=false
+ await stripe(c,{id:'cs_test_paygo_123456',payment_intent:'pi_paygo',payment_link:'plink_3000',amount_total:3000,amount_subtotal:3000,customer_details:{email:'buyer@example.org'}})
+ c=row(c.id)
+ assert.equal(c.status,'confirmed');assert.equal(c.email,'buyer@example.org');assert.equal(c.end-c.start,120*60000)
+ const mailOut=sent.at(-1);assert.equal(mailOut.to,'buyer@example.org');assert.ok(mailOut.text.includes('/live/#'+c.host)&&mailOut.text.includes('/live/?open#'+c.guest))
+ hostMode=true
+ const claimed=await ok('claim?id=cs_test_paygo_123456')
+ assert.equal(claimed.state,'paid');assert.equal(claimed.host,'https://livecall.meet4biz.com/live/#'+c.host);assert.equal(claimed.guest,'https://livecall.meet4biz.com/live/?open#'+c.guest)
+ assert.equal((await request('claim?id=nope')).status,400)
+ hostMode=false
+ assert.equal((await request('claim?id=cs_test_paygo_123456')).status,404,'claim only on meet4biz.com')
+ const h=await ok('group/join',{token:c.host,device:crypto.randomUUID(),name:'Big Host'})
+ assert.equal(h.capacity,200)
+ // A wrong amount never opens a room.
+ hostMode=true
+ const bad=new URL((await request('start',{hostName:'Big Host',kind:'paid',capacity:100,duration:60},'',ip)).body.url).searchParams.get('client_reference_id')
+ hostMode=false
+ const b=get('SELECT * FROM calls WHERE ref=?',bad)
+ await stripe(b,{id:'cs_test_paygo_bad123',payment_intent:'pi_paygo_bad',payment_link:'plink_1000',amount_total:500,amount_subtotal:500,customer_details:{email:'buyer@example.org'}})
+ assert.equal(row(b.id).status,'hold')
+ hostMode=true;assert.equal((await ok('claim?id=cs_test_paygo_bad123')).state,'review');hostMode=false
+ console.log('PASS pay as you go rooms without an account: Stripe confirms, links by checkout ID and email, wrong amounts held')
+}
+{
  // Group room keys: guests share a post-quantum public key; the host seals the room key to each; the server only relays sealed copies.
  hostMode=true
  const grp=(await request('start',{hostName:'Key Host',kind:'group'},'',{'cf-connecting-ip':'192.0.2.77'})).body
