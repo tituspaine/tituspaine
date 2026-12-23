@@ -445,3 +445,25 @@ console.log('PASS refunded state, disabled room')
  assert.ok(!home.includes('/host/'),'home page has no sign-in link')
  console.log('PASS meetings without an account: host name only, guest nickname, per-network limits, host controls')
 }
+{
+ // Group room keys: guests share a post-quantum public key; the host seals the room key to each; the server only relays sealed copies.
+ hostMode=true
+ const grp=(await request('start',{hostName:'Key Host',kind:'group'},'',{'cf-connecting-ip':'192.0.2.77'})).body
+ hostMode=false
+ const ht=grp.host.split('#')[1],gt=grp.guest.split('#')[1],hd=crypto.randomUUID(),gd=crypto.randomUUID()
+ const pq='A'.repeat(1622)+'=='
+ const h=await ok('group/join',{token:ht,device:hd,name:'Key Host',pq})
+ const g=await ok('group/join',{token:gt,device:gd,name:'Guest',pq})
+ assert.ok(!(await ok('group/join',{token:gt,device:crypto.randomUUID(),name:'Bad key',pq:'not a key'})).pq)
+ let hs=await ok('group/state',{token:ht,device:hd,id:h.id,keyId:9})
+ assert.ok(hs.needKey.some(m=>m.id===g.id&&m.pq===pq))
+ assert.equal((await request('group/envelope',{token:gt,device:gd,id:g.id,member:g.id,keyId:9,env:'x.y.z'})).status,403,'only the host seals keys')
+ await ok('group/envelope',{token:ht,device:hd,id:h.id,member:g.id,keyId:9,env:'c2VhbGVk.aXY=.Y3Q='})
+ hs=await ok('group/state',{token:ht,device:hd,id:h.id,keyId:9})
+ assert.ok(!hs.needKey.some(m=>m.id===g.id))
+ const gs=await ok('group/state',{token:gt,device:gd,id:g.id})
+ assert.deepEqual(gs.envelope,{keyId:9,env:'c2VhbGVk.aXY=.Y3Q='})
+ await ok('group/chat',{token:gt,device:gd,id:g.id,text:'e1:'+'Q'.repeat(700)})
+ assert.equal((await request('group/chat',{token:gt,device:gd,id:g.id,text:'x'.repeat(500)})).status,400)
+ console.log('PASS group room keys sealed per person, sealed chat')
+}

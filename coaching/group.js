@@ -97,8 +97,39 @@ async function api(action,data={}){
  }finally{clearTimeout(timeout)}
 }
 const sfu=(path,body,method='POST')=>api('sfu',{path,method,body})
+// Post-quantum call encryption, always on. The host makes a room key; each person gets it sealed to their own
+// X-Wing (ML-KEM-768 + X25519) public key, so the meeting server only ever carries sealed keys. See coaching/e2ee.js.
+const E2E=window.M4BE2EE?.supported?window.M4BE2EE:null
+let keypair=null,roomKey=null
+const readable=new Map()
+async function hostRoomKey(){
+ const name='m4b-room:'+token.slice(0,16)
+ let saved=null
+ try{saved=JSON.parse(sessionStorage.getItem(name))}catch{}
+ if(!Number.isInteger(saved?.id)||typeof saved?.raw!=='string'){saved={id:1+Math.floor(Math.random()*250),raw:E2E.b64(crypto.getRandomValues(new Uint8Array(32)))};try{sessionStorage.setItem(name,JSON.stringify(saved))}catch{}}
+ roomKey={id:saved.id,raw:E2E.unb64(saved.raw)}
+ await E2E.useKeys([roomKey],roomKey.id)
+}
+async function keys(fresh){
+ if(isHost()){
+  for(const m of fresh.needKey||[]){
+   try{await api('envelope',{member:m.id,keyId:roomKey.id,env:await E2E.wrap(m.pq,roomKey.raw,'meet4biz room key '+m.id)})}catch{}
+  }
+  return
+ }
+ const e=fresh.envelope
+ if(e&&roomKey?.id!==e.keyId){
+  try{roomKey={id:e.keyId,raw:await E2E.unwrap(e.env,keypair.secretKey,'meet4biz room key '+me.id)};await E2E.useKeys([roomKey],roomKey.id);chatKey=''}catch{}
+ }
+}
+function shown(m){
+ if(!m.text.startsWith('e1:'))return m.text
+ if(readable.has(m.id))return readable.get(m.id)
+ if(roomKey)E2E.open(m.text.slice(3)).then(t=>{readable.set(m.id,t);chatKey='';render()}).catch(()=>readable.set(m.id,'Encrypted message'))
+ return 'Encrypted message'
+}
 function peer(){
- const pc=new RTCPeerConnection({iceServers:me.iceServers?.length?me.iceServers:[{urls:'stun:stun.cloudflare.com:3478'}]})
+ const pc=new RTCPeerConnection({iceServers:me.iceServers?.length?me.iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],...E2E.config(true)})
  return pc
 }
 function waitFor(pc,event,check,ms,optional=false){
@@ -182,6 +213,7 @@ async function publish(){
   const entries=available.map(t=>{
    const maxBitrate=t.kind==='video'?535000:30000
    const tx=pc.addTransceiver(t,{direction:'sendonly',sendEncodings:[{maxBitrate}]})
+   E2E.protect(tx,t.kind)
    return {tx,kind:t.kind,maxBitrate,trackName:crypto.randomUUID()}
   })
   current.senders=entries
@@ -283,6 +315,7 @@ async function receive(slot,p){
   const mids=new Set(result.tracks.map(t=>String(t.mid)))
   pc.ontrack=({track,transceiver})=>{
    if(incoming[slot]?.pc!==pc||!mids.has(String(transceiver.mid)))return
+   E2E.protectReceiver(transceiver.receiver,track.kind)
    const el=track.kind==='video'?$('video'):$(slot)
    el.srcObject=new MediaStream([track])
    if(track.kind==='video')el.hidden=false
@@ -354,7 +387,7 @@ function render(){
   })
   $('roster').replaceChildren(...rows)
  }
- const ck=JSON.stringify(chat.map(m=>m.id))
+ const ck=JSON.stringify(chat.map(m=>m.id))+readable.size
  if(ck!==chatKey){
   const el=$('messages')
   const end=el.scrollHeight-el.clientHeight-el.scrollTop<54
@@ -365,7 +398,7 @@ function render(){
   lastChat=chat.at(-1)?.id||0
   el.replaceChildren(...chat.map(m=>{
    const row=node('div')
-   row.append(node('strong',m.name),node('p',m.text))
+   row.append(node('strong',m.name),node('p',shown(m)))
    return row
   }))
   if(!chat.length)el.append(node('p','Messages here are visible to the whole room.','quiet'))
@@ -378,7 +411,10 @@ $('compose').onsubmit=async e=>{
  const text=$('message').value.trim()
  if(!text||$('message').disabled)return
  $('message').disabled=true
- try{await api('chat',{text});$('message').value='';refresh()}
+ try{
+  if(!roomKey)throw Error('Securing the room. Try again in a moment.')
+  await api('chat',{text:'e1:'+await E2E.seal(roomKey.id,text)});$('message').value='';refresh()
+ }
  catch(err){notify(err.message)}
  finally{$('message').disabled=false;$('message').focus()}
 }
@@ -405,7 +441,9 @@ async function poll(){
  const marker=epoch
  busy=true
  try{
-  const fresh=await api('state')
+  const fresh=await api('state',isHost()&&roomKey?{keyId:roomKey.id}:{})
+  if(marker!==epoch)return
+  await keys(fresh)
   if(marker!==epoch)return
   const couldSpeak=canSpeak()
   room=fresh
@@ -453,10 +491,15 @@ $('door').onsubmit=async e=>{
  if(!name){set('problem','Enter a display name.');return}
  $('enter').disabled=true
  set('problem','Connecting…')
+ if(!E2E){set('problem','This browser can’t join post-quantum encrypted rooms. Open the link in a current version of Safari, Chrome, Edge or Firefox.');$('enter').disabled=false;return}
  try{
-  const membership=await api('join',{name})
+  keypair||=E2E.keypair()
+  await E2E.require()
+  const membership=await api('join',{name,pq:keypair.publicKey})
   epoch++
   me=membership
+  roomKey=null;readable.clear()
+  if(me.role==='host')await hostRoomKey()
   window.M4BTranscript?.attach({host:me.role==='host',transcribing:me.transcribing,send:(path,body)=>api(path,body),mic:()=>!!audio&&audio.enabled&&audio.readyState==='live'&&canSpeak()})
   set('title',me.title)
   set('standby','Connecting…');set('hint','');set('caption','')

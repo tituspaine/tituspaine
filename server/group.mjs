@@ -17,6 +17,8 @@ export async function group(path,body,env){
  const room=call.id,host=call.host===body.token,role=host?'host':'guest'
  const action=path.slice('group/'.length),id=body.id,device=role+':'+body.device
  if(action==='join'){
+  // Each person's post-quantum public key, used by the host's browser to seal the room key for them.
+  const pq=typeof body.pq==='string'&&/^[A-Za-z0-9+/]{1500,1700}={0,2}$/.test(body.pq)?body.pq:null
   // Hard stop for free video: once the month's free allowance is nearly used, nobody new can enter a free group room.
   if(call.free&&await usedMb(env,now)>=FREE.hardStopMb)return fail('Free group rooms are paused for the rest of this month. Ask the host to use a one-on-one call or a paid room.',403)
   const name=typeof body.name==='string'?body.name.replace(/[\x00-\x1f\x7f]/g,' ').trim():''
@@ -25,7 +27,7 @@ export async function group(path,body,env){
   // Reserve one place for the host even when guests arrive first.
   const ops=[
    stmt('DELETE FROM audience WHERE room=? AND (seen<? OR device=? OR (role=? AND ?=1))',room,cut,device,'host',host?1:0),
-   stmt("INSERT INTO audience(id,room,device,name,role,seen) SELECT ?,?,?,?,?,? WHERE ?=1 OR (SELECT count(*) FROM audience WHERE room=? AND role='guest')<?",person,room,device,name,role,now,host?1:0,room,call.capacity-1),
+   stmt("INSERT INTO audience(id,room,device,name,role,seen,pq) SELECT ?,?,?,?,?,?,? WHERE ?=1 OR (SELECT count(*) FROM audience WHERE room=? AND role='guest')<?",person,room,device,name,role,now,pq,host?1:0,room,call.capacity-1),
    stmt('DELETE FROM speakers WHERE room=? AND speaker NOT IN(SELECT id FROM audience WHERE room=?)',room,room)
   ]
   if(host){
@@ -36,7 +38,7 @@ export async function group(path,body,env){
   return reply({id:person,role,title:call.title,start:call.start,end:call.end,capacity:call.capacity,transcribing:!!call.transcribe})
  }
  if(!uuid(id))return fail('Rejoin this room.',403)
- const member=await first('SELECT a.name,a.seen,a.sessionId,s.speaker FROM audience a LEFT JOIN speakers s ON s.room=a.room WHERE a.id=? AND a.room=? AND a.role=? AND a.device=? AND a.seen>=?',id,room,role,device,cut)
+ const member=await first('SELECT a.name,a.seen,a.sessionId,a.env,a.envKey,s.speaker FROM audience a LEFT JOIN speakers s ON s.room=a.room WHERE a.id=? AND a.room=? AND a.role=? AND a.device=? AND a.seen>=?',id,room,role,device,cut)
  if(!member)return fail('Your seat has expired or was opened on another device. Please rejoin.',409)
  const speaker=member.speaker||null,allowed=host||speaker===id
  if(action==='leave'){
@@ -61,7 +63,15 @@ export async function group(path,body,env){
    if(p.role==='host'||p.id===activeSpeaker)p.tracks=JSON.parse(p.tracks)
    else{p.sessionId=null;p.tracks=[]}
   }
-  return reply({people,chat:chat.reverse(),speaker:activeSpeaker,transcribing:!!call.transcribe})
+  const keys=host&&Number.isInteger(body.keyId)?{needKey:await rows("SELECT id,pq FROM audience WHERE room=? AND role='guest' AND seen>=? AND pq IS NOT NULL AND (envKey IS NULL OR envKey<>?) LIMIT 10",room,cut,body.keyId)}
+   :!host&&member.env?{envelope:{keyId:member.envKey,env:member.env}}:{}
+  return reply({people,chat:chat.reverse(),speaker:activeSpeaker,transcribing:!!call.transcribe,...keys})
+ }
+ if(action==='envelope'&&host){
+  const keyId=body.keyId,env=body.env
+  if(!uuid(body.member)||!Number.isInteger(keyId)||keyId<1||keyId>255||typeof env!=='string'||env.length>3000||!/^[A-Za-z0-9+/=.]+$/.test(env))return fail('Invalid key envelope.')
+  await run("UPDATE audience SET env=?,envKey=? WHERE id=? AND room=? AND role='guest'",env,keyId,body.member,room)
+  return reply({ok:true})
  }
  if(action==='caption'){
   if(!call.transcribe)return fail('Transcription is off.',409)
@@ -94,7 +104,8 @@ export async function group(path,body,env){
  }
  if(action==='chat'){
   const text=typeof body.text==='string'?body.text.trim():''
-  if(!text||text.length>400)return fail('Messages must contain 1 to 400 characters.')
+  // Chat is sealed in the browser with the room key ('e1:' prefix); the server stores only sealed text.
+  if(!text||text.length>(text.startsWith('e1:')?2400:400))return fail('Messages must contain 1 to 400 characters.')
   const inserted=await run('INSERT INTO messages(room,name,text,created) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM messages WHERE room=? AND name=? AND created>?)',room,member.name,text,now,room,member.name,now-900)
   if(!inserted.meta.changes)return fail('Please wait a moment between messages.',429)
   return reply({ok:true})

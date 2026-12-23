@@ -34,3 +34,7 @@ ALTER TABLE calls ADD COLUMN mailed INTEGER;
 CREATE TABLE IF NOT EXISTS captions(id INTEGER PRIMARY KEY AUTOINCREMENT,room TEXT NOT NULL,name TEXT NOT NULL,text TEXT NOT NULL,created INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS captions_room ON captions(room,id);
 CREATE TABLE IF NOT EXISTS usage(month TEXT PRIMARY KEY,mb REAL NOT NULL DEFAULT 0);
+-- Post-quantum room keys for group rooms: each person's public key and their sealed copy of the room key.
+ALTER TABLE audience ADD COLUMN pq TEXT;
+ALTER TABLE audience ADD COLUMN env TEXT;
+ALTER TABLE audience ADD COLUMN envKey INTEGER;
