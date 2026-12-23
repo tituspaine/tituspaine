@@ -55,10 +55,55 @@
   const s=part.createEncodedStreams()
   post({op:'stream',side,kind,readable:s.readable,writable:s.writable},[s.readable,s.writable])
  }
+ // Before a call uses the layer, this browser proves it works with a one-second test call inside the page.
+ // If the test can't pass, calls fall back to the browser's standard encryption and say so on screen.
+ let proven=null
+ async function loopback({withKey=true,plain=false,ms=3000,need=5,onVideo}={}){
+  const canvas=document.createElement('canvas');canvas.width=160;canvas.height=90
+  canvas.style.cssText='position:fixed;left:-400px;top:0;width:16px;height:9px;opacity:0;pointer-events:none'
+  document.body.append(canvas)
+  const g=canvas.getContext('2d');let n=0
+  const paint=setInterval(()=>{g.fillStyle='hsl('+(n*13%360)+' 60% 45%)';g.fillRect(0,0,160,90);g.fillStyle='#fff';g.fillText(String(n++),10,50)},50)
+  const track=canvas.captureStream(15).getVideoTracks()[0]
+  const a=new RTCPeerConnection(plain?{}:window.M4BE2EE.config(true)),b=new RTCPeerConnection(withKey&&!plain?window.M4BE2EE.config(true):{})
+  a.onicecandidate=e=>{if(e.candidate)b.addIceCandidate(e.candidate).catch(()=>{})}
+  b.onicecandidate=e=>{if(e.candidate)a.addIceCandidate(e.candidate).catch(()=>{})}
+  const tx=a.addTransceiver(track,{direction:'sendonly'})
+  if(!plain)window.M4BE2EE.protectSender(tx.sender,'video',tx)
+  const video=document.createElement('video');video.muted=true;video.playsInline=true;video.autoplay=true
+  b.ontrack=e=>{if(withKey&&!plain)window.M4BE2EE.protectReceiver(e.receiver,'video');video.srcObject=new MediaStream([e.track]);video.play().catch(()=>{})}
+  const started=performance.now(),r={decoded:0,encoded:0,received:0,state:'new',shownAt:0,video}
+  try{
+   await a.setLocalDescription(await a.createOffer());await b.setRemoteDescription(a.localDescription)
+   await b.setLocalDescription(await b.createAnswer());await a.setRemoteDescription(b.localDescription)
+   while(performance.now()-started<ms){
+    await new Promise(t=>setTimeout(t,200))
+    for(const s of (await b.getStats()).values())if(s.type==='inbound-rtp'&&s.kind==='video'){r.decoded=s.framesDecoded||0;r.received=s.bytesReceived||0}
+    for(const s of (await a.getStats()).values())if(s.type==='outbound-rtp'&&s.kind==='video')r.encoded=s.framesEncoded||0
+    r.state=a.connectionState
+    if(withKey&&r.decoded>=need){r.shownAt=performance.now()-started;break}
+   }
+  }finally{onVideo?.(video);setTimeout(()=>{clearInterval(paint);track.stop();a.close();b.close();canvas.remove()},onVideo?3000:0)}
+  return r
+ }
  window.M4BE2EE={
-  // Calls use this layer only when enabled; the check page always tests it.
-  enabled:false,
-  supported,legacy,
+  enabled:true,
+  supported,legacy,loopback,
+  selfTest(){
+   if(proven)return proven
+   proven=(async()=>{
+    try{if(sessionStorage.getItem('m4b-e2ee')==='1')return true}catch{}
+    if(!supported)return false
+    try{
+     await this.useKeys([{id:255,raw:crypto.getRandomValues(new Uint8Array(32))}],255)
+     const r=await loopback()
+     const ok=r.decoded>=5
+     if(ok)try{sessionStorage.setItem('m4b-e2ee','1')}catch{}
+     return ok
+    }catch{return false}
+   })()
+   return proven
+  },
   config:on=>on&&legacy?{encodedInsertableStreams:true}:{},
   keypair:()=>{const k=M4BPQ.keygen();return {publicKey:b64(k.publicKey),secretKey:k.secretKey}},
   // One side encapsulates to the other's public key; both then derive the same keys.
