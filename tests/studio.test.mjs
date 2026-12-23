@@ -261,3 +261,19 @@ console.log('PASS refunded state, disabled room')
  assert.equal(await remind(env,t),0,'no second reminder')
  console.log('PASS session reminders')
 }
+{
+ // Meet4Biz pages on its own domains: home, host sign-in and call rooms come from the site; www and unknown paths go to meet4biz.com.
+ const asked=[]
+ env.WEB={fetch:async r=>{asked.push(new URL(r.url).pathname);return new Response('page',{status:200,headers:{'content-type':'text/html'}})}}
+ const page=async url=>api.fetch(new Request(url),env)
+ let r=await page('https://meet4biz.com/');assert.equal(r.status,200);assert.equal(asked.at(-1),'/welcome/')
+ r=await page('https://meet4biz.com/host/');assert.equal(r.status,200);assert.equal(asked.at(-1),'/host/')
+ r=await page('https://livecall.meet4biz.com/meet/');assert.equal(r.status,200);assert.equal(asked.at(-1),'/meet/')
+ assert.match(r.headers.get('permissions-policy'),/camera=\(self\)/)
+ r=await page('https://livecall.meet4biz.com/live/');assert.equal(r.status,200);assert.equal(asked.at(-1),'/live/')
+ r=await page('https://www.meet4biz.com/host/?x=1');assert.equal(r.status,301);assert.equal(r.headers.get('location'),'https://meet4biz.com/host/?x=1')
+ r=await page('https://livecall.meet4biz.com/');assert.equal(r.status,302);assert.equal(r.headers.get('location'),'https://meet4biz.com/')
+ r=await page('https://meet4biz.com/nothing-here');assert.equal(r.status,302);assert.equal(r.headers.get('location'),'https://meet4biz.com/')
+ assert.ok(!(r.headers.get('location')||'').includes('tituspaine.com'))
+ console.log('PASS Meet4Biz pages on meet4biz.com')
+}

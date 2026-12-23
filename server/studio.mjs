@@ -147,6 +147,7 @@ function checkout(base,ref,email){
 }
 async function handle(req,env){
  const u=new URL(req.url),path=u.pathname.slice('/api/coach/'.length),now=Date.now()
+ if(u.hostname==='www.meet4biz.com')return Response.redirect(home+u.pathname+u.search,301)
  check([origin,home,live].includes(u.origin),'Invalid origin.',403)
  if(u.pathname==='/api/coaching')return inquiries.fetch(req,env)
  if(!u.pathname.startsWith('/api/coach/'))return page(u,env,req)
