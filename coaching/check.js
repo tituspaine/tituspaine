@@ -13,14 +13,14 @@
   const g=canvas.getContext('2d');let n=0
   const paint=setInterval(()=>{g.fillStyle='hsl('+(n*9%360)+' 65% 45%)';g.fillRect(0,0,320,180);g.fillStyle='#fff';g.font='28px sans-serif';g.fillText('Meet4Biz '+(n++),20,100)},66)
   const track=canvas.captureStream(15).getVideoTracks()[0]
-  async function call(withKey){
-   const a=new RTCPeerConnection(E.config(true)),b=new RTCPeerConnection(withKey?E.config(true):{})
+  async function call(withKey,plain=false){
+   const a=new RTCPeerConnection(plain?{}:E.config(true)),b=new RTCPeerConnection(withKey&&!plain?E.config(true):{})
    a.onicecandidate=e=>{if(e.candidate)b.addIceCandidate(e.candidate).catch(()=>{})}
    b.onicecandidate=e=>{if(e.candidate)a.addIceCandidate(e.candidate).catch(()=>{})}
    const tx=a.addTransceiver(track,{direction:'sendonly'})
-   E.protectSender(tx.sender,'video',tx)
+   if(!plain)E.protectSender(tx.sender,'video',tx)
    const video=document.createElement('video');video.muted=true;video.playsInline=true;video.autoplay=true
-   b.ontrack=e=>{if(withKey)E.protectReceiver(e.receiver,'video');video.srcObject=new MediaStream([e.track]);video.play().catch(()=>{})}
+   b.ontrack=e=>{if(withKey&&!plain)E.protectReceiver(e.receiver,'video');video.srcObject=new MediaStream([e.track]);video.play().catch(()=>{})}
    await a.setLocalDescription(await a.createOffer())
    await b.setRemoteDescription(a.localDescription)
    await b.setLocalDescription(await b.createAnswer())
@@ -36,6 +36,8 @@
    setTimeout(()=>{a.close();b.close()},withKey?4000:0)
    return {decoded,shownAt,width:video.videoWidth}
   }
+  const base=await call(true,true)
+  line(base.decoded>=20,'Test call without the extra layer: '+base.decoded+' frames')
   const good=await call(true)
   const sent=line(good.decoded>=20&&good.width>0,good.decoded>=20?'Encrypted test video sent and opened ('+good.decoded+' frames, first picture after '+Math.round(good.shownAt)+' ms)':'The encrypted test video did not open ('+good.decoded+' frames)')
   const bad=await call(false)

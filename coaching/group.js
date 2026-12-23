@@ -99,7 +99,8 @@ async function api(action,data={}){
 const sfu=(path,body,method='POST')=>api('sfu',{path,method,body})
 // Post-quantum call encryption, always on. The host makes a room key; each person gets it sealed to their own
 // X-Wing (ML-KEM-768 + X25519) public key, so the meeting server only ever carries sealed keys. See coaching/e2ee.js.
-const E2E=window.M4BE2EE?.supported?window.M4BE2EE:null
+const E2E=window.M4BE2EE?.enabled&&window.M4BE2EE.supported?window.M4BE2EE:null
+const E2EWanted=!!window.M4BE2EE?.enabled
 let keypair=null,roomKey=null
 const readable=new Map()
 async function hostRoomKey(){
@@ -111,6 +112,7 @@ async function hostRoomKey(){
  await E2E.useKeys([roomKey],roomKey.id)
 }
 async function keys(fresh){
+ if(!E2E)return
  if(isHost()){
   for(const m of fresh.needKey||[]){
    try{await api('envelope',{member:m.id,keyId:roomKey.id,env:await E2E.wrap(m.pq,roomKey.raw,'meet4biz room key '+m.id)})}catch{}
@@ -125,11 +127,11 @@ async function keys(fresh){
 function shown(m){
  if(!m.text.startsWith('e1:'))return m.text
  if(readable.has(m.id))return readable.get(m.id)
- if(roomKey)E2E.open(m.text.slice(3)).then(t=>{readable.set(m.id,t);chatKey='';render()}).catch(()=>readable.set(m.id,'Encrypted message'))
+ if(roomKey&&E2E)E2E.open(m.text.slice(3)).then(t=>{readable.set(m.id,t);chatKey='';render()}).catch(()=>readable.set(m.id,'Encrypted message'))
  return 'Encrypted message'
 }
 function peer(){
- const pc=new RTCPeerConnection({iceServers:me.iceServers?.length?me.iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],...E2E.config(true)})
+ const pc=new RTCPeerConnection({iceServers:me.iceServers?.length?me.iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],...(E2E?E2E.config(true):{})})
  return pc
 }
 function waitFor(pc,event,check,ms,optional=false){
@@ -213,7 +215,7 @@ async function publish(){
   const entries=available.map(t=>{
    const maxBitrate=t.kind==='video'?535000:30000
    const tx=pc.addTransceiver(t,{direction:'sendonly',sendEncodings:[{maxBitrate}]})
-   E2E.protect(tx,t.kind)
+   E2E?.protect(tx,t.kind)
    return {tx,kind:t.kind,maxBitrate,trackName:crypto.randomUUID()}
   })
   current.senders=entries
@@ -315,7 +317,7 @@ async function receive(slot,p){
   const mids=new Set(result.tracks.map(t=>String(t.mid)))
   pc.ontrack=({track,transceiver})=>{
    if(incoming[slot]?.pc!==pc||!mids.has(String(transceiver.mid)))return
-   E2E.protectReceiver(transceiver.receiver,track.kind)
+   E2E?.protectReceiver(transceiver.receiver,track.kind)
    const el=track.kind==='video'?$('video'):$(slot)
    el.srcObject=new MediaStream([track])
    if(track.kind==='video')el.hidden=false
@@ -412,8 +414,8 @@ $('compose').onsubmit=async e=>{
  if(!text||$('message').disabled)return
  $('message').disabled=true
  try{
-  if(!roomKey)throw Error('Securing the room. Try again in a moment.')
-  await api('chat',{text:'e1:'+await E2E.seal(roomKey.id,text)});$('message').value='';refresh()
+  if(E2E&&!roomKey)throw Error('Securing the room. Try again in a moment.')
+  await api('chat',{text:E2E?'e1:'+await E2E.seal(roomKey.id,text):text});$('message').value='';refresh()
  }
  catch(err){notify(err.message)}
  finally{$('message').disabled=false;$('message').focus()}
@@ -491,15 +493,14 @@ $('door').onsubmit=async e=>{
  if(!name){set('problem','Enter a display name.');return}
  $('enter').disabled=true
  set('problem','Connecting…')
- if(!E2E){set('problem','This browser can’t join post-quantum encrypted rooms. Open the link in a current version of Safari, Chrome, Edge or Firefox.');$('enter').disabled=false;return}
+ if(E2EWanted&&!E2E){set('problem','This browser can’t join post-quantum encrypted rooms. Open the link in a current version of Safari, Chrome, Edge or Firefox.');$('enter').disabled=false;return}
  try{
-  keypair||=E2E.keypair()
-  await E2E.require()
-  const membership=await api('join',{name,pq:keypair.publicKey})
+  if(E2E){keypair||=E2E.keypair();await E2E.require()}
+  const membership=await api('join',E2E?{name,pq:keypair.publicKey}:{name})
   epoch++
   me=membership
   roomKey=null;readable.clear()
-  if(me.role==='host')await hostRoomKey()
+  if(E2E&&me.role==='host')await hostRoomKey()
   window.M4BTranscript?.attach({host:me.role==='host',transcribing:me.transcribing,send:(path,body)=>api(path,body),mic:()=>!!audio&&audio.enabled&&audio.readyState==='live'&&canSpeak()})
   set('title',me.title)
   set('standby','Connecting…');set('hint','');set('caption','')
