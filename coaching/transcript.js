@@ -1,10 +1,10 @@
-'use strict'
+'use strict';
 // Meet4Biz call transcripts.
 // Only the host can turn transcription on or off and download the transcript. While it is on, everyone in
 // the call sees a notice. Each person's own browser turns only their own unmuted microphone into text and
 // sends the finished lines to the meeting, so no audio is stored and Meet4Biz pays nothing for speech-to-text.
 // The page calls attach() after joining, state() with every update and detach() on leaving.
-(()=>{
+;(()=>{
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
  let call=null,on=false,rec=null,running=false,blocked=false,restartAt=0,bar=null
  const el=(tag,text,attrs={})=>{const e=document.createElement(tag);if(text)e.textContent=text;Object.assign(e,attrs);return e}

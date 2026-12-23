@@ -393,3 +393,12 @@ console.log('PASS refunded state, disabled room')
  hostMode=false
  console.log('PASS transcript download, assistant address and email after the call')
 }
+{
+ // The in-call transcript script must load on its own and expose its hooks (a missing semicolon once broke it).
+ const vm=await import('node:vm')
+ const sandbox={window:{},document:{},setInterval:()=>0}
+ vm.runInNewContext(readFileSync(new URL('../coaching/transcript.js',import.meta.url),'utf8'),sandbox)
+ for(const k of ['attach','state','detach'])assert.equal(typeof sandbox.window.M4BTranscript[k],'function')
+ for(const page of ['meet','live'])assert.match(readFileSync(new URL('../'+page+'/index.html',import.meta.url),'utf8'),/<script src="\/coaching\/transcript\.js" defer><\/script><script src="\/coaching\/(room|group)\.js" defer>/)
+ console.log('PASS transcript script loads on call pages')
+}
