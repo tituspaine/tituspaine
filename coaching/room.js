@@ -135,7 +135,7 @@ let room,link,channel,partner,epoch,interval,after=0,loop,mediaVersion=0,started
 let video,audio,screen,lastHello=0,noticeTimer,retry=0,joining=false
 let senders={},device={audio:'',video:''}
 // Post-quantum call encryption: always on when both browsers support it. See coaching/e2ee.js.
-const E2E=window.M4BE2EE?.supported?window.M4BE2EE:null
+const E2E=window.M4BE2EE?.enabled&&window.M4BE2EE.supported?window.M4BE2EE:null
 let keypair=null
 async function useKeys(secret,epochKey,base,isHost){
  const salt=new TextEncoder().encode(epochKey)

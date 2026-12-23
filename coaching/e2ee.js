@@ -56,6 +56,8 @@
   post({op:'stream',side,kind,readable:s.readable,writable:s.writable},[s.readable,s.writable])
  }
  window.M4BE2EE={
+  // Calls use this layer only when enabled; the check page always tests it.
+  enabled:false,
   supported,legacy,
   config:on=>on&&legacy?{encodedInsertableStreams:true}:{},
   keypair:()=>{const k=M4BPQ.keygen();return {publicKey:b64(k.publicKey),secretKey:k.secretKey}},
