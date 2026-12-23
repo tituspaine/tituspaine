@@ -116,7 +116,10 @@ async function room(path,body,env){
     query(env,'DELETE FROM signals WHERE created<? OR (room=? AND sender=?)',now-3*minute,r.id,role),
     query(env,'DELETE FROM peers WHERE seen<?',now-2*minute),
     query(env,'INSERT OR REPLACE INTO peers VALUES (?,?,?,?)',r.id,role,peerId,now)])
-  return reply({role,peerId,iceServers,title:r.title,start:r.start,end:r.end,name:r.name,hostName:r.hostName,transcribing:!!r.transcribe})
+  // In rooms started without an account, the guest picks their own nickname when joining.
+  const nick=typeof body.name==='string'?body.name.replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,50):''
+  if(role==='guest'&&nick&&r.owner.startsWith('open:')){await query(env,'UPDATE calls SET name=? WHERE id=?',nick,r.id).run();r.name=nick}
+  return reply({role,peerId,iceServers,title:r.title,start:r.start,end:r.end,name:r.name,hostName:r.hostName,transcribing:!!r.transcribe,open:r.owner.startsWith('open:')})
  }
  const peerId=clean(body.peerId,72)
  const current=await get(env,'SELECT * FROM peers WHERE room=? AND role=? AND id=?',r.id,role,peerId)
@@ -129,7 +132,7 @@ async function room(path,body,env){
   }
   const online=!!await get(env,'SELECT id FROM peers WHERE room=? AND role<>? AND seen>?',r.id,role,now-20000)
   const rows=await list(env,'SELECT id,payload FROM signals WHERE room=? AND sender<>? AND id>? AND created>? ORDER BY id LIMIT 100',r.id,role,Number(body.after)||0,now-2*minute)
-  return reply({online,transcribing:!!r.transcribe,messages:rows.map(m=>({id:m.id,signal:JSON.parse(m.payload)}))})
+  return reply({online,transcribing:!!r.transcribe,partner:(role==='host'?r.name:r.hostName)||'',messages:rows.map(m=>({id:m.id,signal:JSON.parse(m.payload)}))})
  }
  if(path==='room/caption'){
   check(r.transcribe,'Transcription is off.',409)
@@ -184,7 +187,7 @@ async function handle(req,env){
  const b=read?{}:await req.json().catch(()=>null)
  check(b&&typeof b==='object')
  const isCall=path.startsWith('room/')||path.startsWith('group/')
- const limiter=isCall?env.ROOM_LIMIT:['code','verify','book'].includes(path)?env.AUTH_LIMIT:env.API_LIMIT
+ const limiter=isCall?env.ROOM_LIMIT:['code','verify','book','start'].includes(path)?env.AUTH_LIMIT:env.API_LIMIT
  check((await limiter.limit({key:isCall?ip+':'+String(b.peerId||b.device||'join').slice(0,80):ip+':'+path})).success,'Please wait a minute and try again.',429)
  if(isCall){
   check(u.origin===live,'Use the meeting link.',403)
@@ -208,6 +211,27 @@ async function handle(req,env){
     clean(b.name,80),email,clean(b.topic,800),now,now+20*minute,ref,clean(b.id,80),env.OWNER,now+30*minute,now)
   check(hold,'This time has just been taken. Choose another time.',409)
   return checkout(env.COACH_URL,ref,email)
+ }
+ // Start a free meeting with no account: the host gives only the name people will see.
+ // Limits are tied to a private hash of the network address, and the monthly free video stop still applies.
+ if(path==='start'){
+  check(u.origin===home,'Not available.',404)
+  const hostName=clean(b.hostName,60)
+  check(!/[\r\n]/.test(hostName),'Check the name.')
+  const group=b.kind==='group',capacity=group?FREE.groupPeople:2,duration=group?FREE.groupMinutes:FREE.oneOnOne.at(-1)
+  const owner='open:'+(await hash('meet4biz-open:'+ip)).slice(0,32)
+  const today=await get(env,'SELECT count(*) AS n FROM calls WHERE owner=? AND created>?',owner,now-day)
+  check(today.n<FREE.openPerDay,'Too many meetings started from this network today. Try again tomorrow.',429)
+  if(group){
+   check(await usedMb(env,now)<FREE.pauseNewGroupsMb,'Free group rooms are paused for the rest of this month. One-on-one calls still work.',409)
+   const used=await get(env,"SELECT COALESCE(SUM((end-start)/60000),0) AS n FROM calls WHERE owner=? AND free=1 AND capacity>2 AND status IN ('confirmed','complete') AND created>=?",owner,monthStart(now))
+   check(used.n+duration<=FREE.groupMonthly,'This network has used this month’s 10 free group hours. One-on-one calls stay free.',409)
+  }
+  const id=crypto.randomUUID(),guest=token(),host=token(),title=group?'Group meeting':'Meeting with '+hostName
+  await query(env,`INSERT INTO calls(id,owner,hostName,title,start,end,status,price,ref,guest,host,created,updated,capacity,free)
+    VALUES(?,?,?,?,?,?,'confirmed',0,?,?,?,?,?,?,1)`,id,owner,hostName,title,now,now+duration*minute,token(),guest,host,now,now,capacity).run()
+  const room=live+(group?'/live/':'/meet/')
+  return reply({host:room+'#'+host,guest:room+'?open#'+guest,title,minutes:duration,group})
  }
  if(path==='receipt'){
   const p=await get(env,'SELECT state FROM payments WHERE id=?',u.searchParams.get('id')||'')
