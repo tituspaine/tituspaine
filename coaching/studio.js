@@ -6,6 +6,7 @@ const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
 const escapeHTML=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 const dollars=v=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(v/100)
 const day=v=>new Date(v).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+const interest=v=>({'Private coaching':'One-on-one hour','Group training':'Group consultation'})[v]||v
 const time=v=>new Date(v).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
 const stamp=v=>new Date(v-new Date(v).getTimezoneOffset()*60000).toISOString().slice(0,16)
 function button(op,title,style='',id=''){
@@ -74,7 +75,7 @@ function render(){
  node.innerHTML='<div class="row"><div><div class="kicker">'+(studio?'Coaching studio':'Meet4Biz · Host')+'</div><h1>'+section+'</h1></div>'+'<div class="tools">'+button('new','Schedule')+button('now','Start now','primary')+'</div></div>'+(data.free?'<p class="sub">Free one-on-one calls have no time limit. Free group time this month: '+(data.free.groupMinutesUsed/60)+' of 10 hours used'+(data.free.groupPaused?'. Free group rooms are paused until next month.':'.')+'</p>':'')+'<nav>'+tabs.map(tab=>'<button data-op="tab" data-id="'+tab+'" aria-pressed="'+(section===tab)+'">'+tab+'</button>').join('')+'</nav><div id="view"></div>'
  const view=$('#view')
  if(section==='Calendar')view.innerHTML=calendar()
- else if(section==='Requests')view.innerHTML=rows(data.leads.filter(l=>!l.archived),l=>'<div class="entry"><time>'+day(l.created)+'</time><div><h3>'+escapeHTML(l.name)+'</h3><p>'+escapeHTML(l.format)+'</p><p class="sub">'+escapeHTML(l.topic)+'</p></div>'+button('lead','Review','',l.id)+'</div>','No outstanding requests.')
+ else if(section==='Requests')view.innerHTML=rows(data.leads.filter(l=>!l.archived),l=>'<div class="entry"><time>'+day(l.created)+'<br>'+time(l.created)+'</time><div><h3>'+escapeHTML(l.name)+'</h3><p>'+escapeHTML(interest(l.format))+' · '+escapeHTML(l.email)+'</p><p class="sub">'+escapeHTML(l.topic)+'</p></div>'+button('lead','Review','',l.id)+'</div>','No outstanding requests.')
  else if(section==='Sessions'||section==='Clients'){
   view.innerHTML='<input type="search" aria-label="Search" placeholder="Search by name, email, title or status" class="filter"><div id="results"></div>'
   const search=()=>{
@@ -163,7 +164,7 @@ async function click(op,id){
   case 'now':return creation(null,true)
   case 'new':return creation(lead)
   case 'details':return details(data.calls.find(c=>c.id===id))
-  case 'lead':return panel(lead.name,'<p>'+escapeHTML(lead.email)+'</p><p>'+escapeHTML(lead.topic)+'</p><div class="tools">'+button('new','Schedule','primary',id)+'<a class="btn" href="mailto:'+encodeURIComponent(lead.email).replace('%40','@')+'">Reply</a>'+button('archive','Archive','',id)+'</div>')
+  case 'lead':return panel(lead.name,'<p>'+escapeHTML(interest(lead.format))+' · '+day(lead.created)+' '+time(lead.created)+'</p><p>'+escapeHTML(lead.email)+'</p><p>'+escapeHTML(lead.topic)+'</p><div class="tools">'+button('new','Schedule','primary',id)+'<a class="btn" href="mailto:'+encodeURIComponent(lead.email).replace('%40','@')+'">Reply</a>'+button('archive','Archive','',id)+'</div>')
   case 'archive':await api('archive',{id});return load()
   case 'client':return panel(id,rows(data.calls.filter(c=>c.email===id),callRow,''))
   case 'transcript':{

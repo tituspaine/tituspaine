@@ -19,7 +19,7 @@ document.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener(
 }))
 
 function hint() {
-  fields.topic.placeholder = fields.format.selectedIndex ? 'Group size, goals and preferred dates' : 'A task, a goal or a question'
+  fields.topic.placeholder = fields.format.value === 'Group training' ? 'Group size, goals and preferred dates' : 'A task, a goal or a question'
 }
 fields.format.onchange = hint
 
