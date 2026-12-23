@@ -1,4 +1,5 @@
-// Paid group rooms. The roster exposes public member IDs, never device credentials.
+import {FREE,usedMb,meter,cleanCaption,MAX_LINES} from './free.mjs'
+// Group rooms, paid and free. The roster exposes public member IDs, never device credentials.
 // D1 admission and speaker changes are atomic; all media mutations are member-scoped.
 export async function group(path,body,env){
  const reply=(json,status=200)=>Response.json(json,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex'}})
@@ -9,13 +10,15 @@ export async function group(path,body,env){
  const rows=async(...args)=>(await stmt(...args).all()).results
  const now=Date.now(),cut=now-55000,uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v)
  if(typeof body?.token!=='string'||!/^[a-f0-9]{64}$/.test(body.token)||!uuid(body.device))return fail('Use the complete invitation.',403)
- const call=await first("SELECT id,title,start,end,capacity,host FROM calls WHERE (guest=? OR host=?) AND status='confirmed' AND capacity>2",body.token,body.token)
+ const call=await first("SELECT id,title,start,end,capacity,host,free,transcribe FROM calls WHERE (guest=? OR host=?) AND status='confirmed' AND capacity>2",body.token,body.token)
  if(!call)return fail('This room is unavailable.',403)
  if(now<call.start-900000)return fail('The room opens 15 minutes before the meeting.',403)
  if(now>=call.end)return fail('This meeting has ended.',410)
  const room=call.id,host=call.host===body.token,role=host?'host':'guest'
  const action=path.slice('group/'.length),id=body.id,device=role+':'+body.device
  if(action==='join'){
+  // Hard stop for free video: once the month's free allowance is nearly used, nobody new can enter a free group room.
+  if(call.free&&await usedMb(env,now)>=FREE.hardStopMb)return fail('Free group rooms are paused for the rest of this month. Ask the host to use a one-on-one call or a paid room.',403)
   const name=typeof body.name==='string'?body.name.replace(/[\x00-\x1f\x7f]/g,' ').trim():''
   if(!name||name.length>50)return fail('Enter a display name up to 50 characters.')
   const person=crypto.randomUUID()
@@ -30,7 +33,7 @@ export async function group(path,body,env){
   }
   const result=await env.DB.batch(ops)
   if(!result[1].meta.changes)return fail('The room is at capacity. Please try again later.',409)
-  return reply({id:person,role,title:call.title,start:call.start,end:call.end,capacity:call.capacity})
+  return reply({id:person,role,title:call.title,start:call.start,end:call.end,capacity:call.capacity,transcribing:!!call.transcribe})
  }
  if(!uuid(id))return fail('Rejoin this room.',403)
  const member=await first('SELECT a.name,a.seen,a.sessionId,s.speaker FROM audience a LEFT JOIN speakers s ON s.room=a.room WHERE a.id=? AND a.room=? AND a.role=? AND a.device=? AND a.seen>=?',id,room,role,device,cut)
@@ -45,7 +48,11 @@ export async function group(path,body,env){
   return reply({ok:true})
  }
  if(action==='state'){
-  if(member.seen<now-10000)await run('UPDATE audience SET seen=? WHERE id=? AND room=?',now,id,room)
+  if(member.seen<now-10000){
+   const seen=stmt('UPDATE audience SET seen=? WHERE id=? AND room=?',now,id,room)
+   if(call.free)await env.DB.batch([seen,meter(env,(now-member.seen)/1000,FREE.groupMbPerSecond,now)])
+   else await seen.run()
+  }
   const people=await rows('SELECT id,name,role,hand,sessionId,tracks FROM audience WHERE room=? AND seen>=? ORDER BY id',room,cut)
   const chat=await rows('SELECT id,name,text FROM messages WHERE room=? ORDER BY id DESC LIMIT 50',room)
   const activeSpeaker=people.some(p=>p.role==='host')&&people.some(p=>p.id===speaker)?speaker:null
@@ -54,7 +61,22 @@ export async function group(path,body,env){
    if(p.role==='host'||p.id===activeSpeaker)p.tracks=JSON.parse(p.tracks)
    else{p.sessionId=null;p.tracks=[]}
   }
-  return reply({people,chat:chat.reverse(),speaker:activeSpeaker})
+  return reply({people,chat:chat.reverse(),speaker:activeSpeaker,transcribing:!!call.transcribe})
+ }
+ if(action==='caption'){
+  if(!call.transcribe)return fail('Transcription is off.',409)
+  if(!allowed)return fail('Only people on stage are transcribed.',403)
+  const text=cleanCaption(body.text)
+  if(!text)return fail('Nothing to add.')
+  await run('INSERT INTO captions(room,name,text,created) SELECT ?,?,?,? WHERE (SELECT count(*) FROM captions WHERE room=?)<?',room,member.name,text,now,room,MAX_LINES)
+  return reply({ok:true})
+ }
+ if(action==='transcribe'&&host){
+  await run('UPDATE calls SET transcribe=?,updated=? WHERE id=?',body.on===true?1:0,now,room)
+  return reply({ok:true,transcribing:body.on===true})
+ }
+ if(action==='transcript'&&host){
+  return reply({title:call.title,start:call.start,lines:await rows('SELECT name,text,created FROM captions WHERE room=? ORDER BY id',room)})
  }
  if(action==='hand'&&!host){
   await run('UPDATE audience SET hand=? WHERE id=? AND room=?',body.hand===true?1:0,id,room)

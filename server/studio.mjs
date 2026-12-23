@@ -2,6 +2,7 @@ import inquiries from './inquiries.mjs'
 import {group} from './group.mjs'
 import {keepWeekly} from './weekly.mjs'
 import {notifyOwner,validSubscription} from './push.mjs'
+import {FREE,usedMb,meter,monthStart,cleanCaption,MAX_LINES,transcriptText} from './free.mjs'
 // Private coaching, booking and two-party signaling. All times UTC milliseconds.
 const origin='https://tituspaine.com', minute=60000,hour=60*minute,day=24*hour
 const token=()=>crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','')
@@ -16,7 +17,7 @@ function reply(body,status=200,cookie){
  return Response.json(body,{status,headers})
 }
 const dollars=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format((Number(cents)||0)/100)
-const mail=(env,to,subject,text)=>env.EMAIL.send({from:{email:'requests@coaching.tituspaine.com',name:'Titus Paine · Orendrix'},to,subject,text})
+const mail=(env,to,subject,text,name='Titus Paine · Orendrix')=>env.EMAIL.send({from:{email:'requests@coaching.tituspaine.com',name},to,subject,text})
 function when(start){
  return new Intl.DateTimeFormat('en-US',{dateStyle:'full',timeStyle:'short',timeZone:'America/New_York'}).format(start)+' (Eastern time)'
 }
@@ -101,7 +102,8 @@ async function room(path,body,env){
  if(path==='room/join'){
   const peerId=crypto.randomUUID()
   const iceServers=[{urls:'stun:stun.cloudflare.com:3478'}]
-  if(env.TURN_ID){
+  // Free calls lose the paid relay once the month's free video allowance is nearly used. Most calls connect directly anyway.
+  if(env.TURN_ID&&!(r.free&&await usedMb(env,now)>=FREE.hardStopMb)){
    try{
     const ice=await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/'+env.TURN_ID+'/credentials/generate-ice-servers',{method:'POST',headers:{Authorization:'Bearer '+env.TURN_SECRET,'Content-Type':'application/json'},body:JSON.stringify({ttl:Math.max(120,Math.ceil((r.end+15*minute-now)/1000))}),signal:AbortSignal.timeout(5000)})
     if(ice.ok)for(const s of (await ice.json()).iceServers){
@@ -114,16 +116,36 @@ async function room(path,body,env){
     query(env,'DELETE FROM signals WHERE created<? OR (room=? AND sender=?)',now-3*minute,r.id,role),
     query(env,'DELETE FROM peers WHERE seen<?',now-2*minute),
     query(env,'INSERT OR REPLACE INTO peers VALUES (?,?,?,?)',r.id,role,peerId,now)])
-  return reply({role,peerId,iceServers,title:r.title,start:r.start,end:r.end,name:r.name,hostName:r.hostName})
+  return reply({role,peerId,iceServers,title:r.title,start:r.start,end:r.end,name:r.name,hostName:r.hostName,transcribing:!!r.transcribe})
  }
  const peerId=clean(body.peerId,72)
  const current=await get(env,'SELECT * FROM peers WHERE room=? AND role=? AND id=?',r.id,role,peerId)
  check(current,'This connection was closed or replaced. Rejoin the call.',409)
  if(path==='room/poll'){
-  if(current.seen<now-4000)await query(env,'UPDATE peers SET seen=? WHERE room=? AND role=? AND id=?',now,r.id,role,peerId).run()
+  if(current.seen<now-4000){
+   const seen=query(env,'UPDATE peers SET seen=? WHERE room=? AND role=? AND id=?',now,r.id,role,peerId)
+   if(r.free)await env.DB.batch([seen,meter(env,(now-current.seen)/1000,FREE.directMbPerSecond,now)])
+   else await seen.run()
+  }
   const online=!!await get(env,'SELECT id FROM peers WHERE room=? AND role<>? AND seen>?',r.id,role,now-20000)
   const rows=await list(env,'SELECT id,payload FROM signals WHERE room=? AND sender<>? AND id>? AND created>? ORDER BY id LIMIT 100',r.id,role,Number(body.after)||0,now-2*minute)
-  return reply({online,messages:rows.map(m=>({id:m.id,signal:JSON.parse(m.payload)}))})
+  return reply({online,transcribing:!!r.transcribe,messages:rows.map(m=>({id:m.id,signal:JSON.parse(m.payload)}))})
+ }
+ if(path==='room/caption'){
+  check(r.transcribe,'Transcription is off.',409)
+  const text=cleanCaption(body.text)
+  check(text,'Nothing to add.')
+  await query(env,'INSERT INTO captions(room,name,text,created) SELECT ?,?,?,? WHERE (SELECT count(*) FROM captions WHERE room=?)<?',r.id,role==='host'?r.hostName:(r.name||'Guest'),text,now,r.id,MAX_LINES).run()
+  return reply({ok:true})
+ }
+ if(path==='room/transcribe'){
+  check(role==='host','Only the host can change transcription.',403)
+  await query(env,'UPDATE calls SET transcribe=?,updated=? WHERE id=?',body.on===true?1:0,now,r.id).run()
+  return reply({ok:true,transcribing:body.on===true})
+ }
+ if(path==='room/transcript'){
+  check(role==='host','Only the host can download the transcript.',403)
+  return reply({title:r.title,start:r.start,lines:await list(env,'SELECT name,text,created FROM captions WHERE room=? ORDER BY id',r.id)})
  }
  if(path==='room/send'){
   const signal=body.signal
@@ -223,7 +245,9 @@ async function handle(req,env){
     studio?list(env,'SELECT * FROM leads WHERE archived=0 ORDER BY created DESC'):[],
     studio?list(env,'SELECT * FROM payments ORDER BY created DESC'):list(env,'SELECT p.* FROM payments p JOIN calls c ON c.invoice=p.id WHERE c.owner=? ORDER BY p.created DESC',owner)
   ])
-  return reply({admin:studio,email:owner,calls,leads,payments,amounts:Object.keys(env.HOST_LINKS||{}).map(Number),pushKey:studio?env.VAPID_PUBLIC||null:null})
+  const freeUsed=studio?null:await get(env,"SELECT COALESCE(SUM((end-start)/60000),0) AS n FROM calls WHERE owner=? AND free=1 AND capacity>2 AND status IN ('confirmed','complete') AND created>=?",owner,monthStart(now))
+  const free=studio?null:{groupMinutesUsed:freeUsed.n,groupMinutes:FREE.groupMonthly,groupPeople:FREE.groupPeople,groupPaused:await usedMb(env,now)>=FREE.pauseNewGroupsMb,oneOnOne:FREE.oneOnOne}
+  return reply({admin:studio,email:owner,calls,leads,payments,free,amounts:Object.keys(env.HOST_LINKS||{}).map(Number),pushKey:studio?env.VAPID_PUBLIC||null:null})
  }
  if(path==='push'&&studio){
   if(b.action==='subscribe'){
@@ -247,25 +271,45 @@ async function handle(req,env){
   const {mode,start,duration}=b
   check(validStart(start,now),'Choose a valid future time.')
   check((studio?['confirmed','open','block']:['confirmed']).includes(mode))
-  check((studio?[15,30,45,60,90,120,180,240]:[60,120]).includes(duration))
+  check((studio?[15,30,45,60,90,120,180,240]:[...new Set([60,120,...FREE.oneOnOne])]).includes(duration))
   if(mode==='open')check(duration===60&&start>now+30*minute,'Public times must be at least 30 minutes away.')
   const capacity=mode==='confirmed'?Number(b.capacity||2):2
-  check([2,100,200,300,400,500].includes(capacity))
-  const price=studio?(mode==='open'?20000:0):(500+Math.max(100,capacity)*5)*(duration/60)
-  if(!studio)check(env.HOST_LINKS[price],'Choose a different session length or capacity.')
+  const free=!studio&&b.plan==='free'
+  if(free){
+   check(capacity===2?FREE.oneOnOne.includes(duration):capacity===FREE.groupPeople&&duration===FREE.groupMinutes,'Choose a free meeting length.')
+   if(capacity>2){
+    check(await usedMb(env,now)<FREE.pauseNewGroupsMb,'Free group rooms are paused for the rest of this month. One-on-one calls and paid rooms still work.',409)
+    const used=await get(env,"SELECT COALESCE(SUM((end-start)/60000),0) AS n FROM calls WHERE owner=? AND free=1 AND capacity>2 AND status IN ('confirmed','complete') AND created>=?",owner,monthStart(now))
+    check(used.n+duration<=FREE.groupMonthly,'You have used this month’s 10 free group hours. One-on-one calls stay free.',409)
+   }
+  }else{
+   check(studio?[2,100,200,300,400,500].includes(capacity):[100,200,300,400,500].includes(capacity)||capacity===2&&[60,120].includes(duration))
+   if(!studio)check([60,120].includes(duration))
+  }
+  const price=studio?(mode==='open'?20000:0):free?0:(500+Math.max(100,capacity)*5)*(duration/60)
+  if(!studio&&!free)check(env.HOST_LINKS[price],'Choose a different session length or capacity.')
   const title=clean(b.title,80),hostName=studio?'Titus Paine':clean(b.hostName,60)
   check(!/[\r\n]/.test(title+hostName))
   const end=start+minute*duration,id=crypto.randomUUID(),ref=token()
   if(b.email)check(validEmail(b.email),'Check the email address.')
-  const row=await get(env,`INSERT INTO calls(id,owner,hostName,title,start,end,status,price,name,email,topic,ref,expires,guest,host,created,updated,capacity)
-    SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM calls WHERE owner=? AND start<? AND end>? AND ${active}) RETURNING id`,
-    id,owner,hostName,title,start,end,studio?mode:'hold',price,clean(b.name||'',80,false),b.email||'',clean(b.topic||'',800,false),ref,studio?null:now+20*minute,token(),token(),now,now,capacity,owner,end,start)
+  const row=await get(env,`INSERT INTO calls(id,owner,hostName,title,start,end,status,price,name,email,topic,ref,expires,guest,host,created,updated,capacity,free)
+    SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM calls WHERE owner=? AND start<? AND end>? AND ${active}) RETURNING id`,
+    id,owner,hostName,title,start,end,studio?mode:free?'confirmed':'hold',price,clean(b.name||'',80,false),b.email||'',clean(b.topic||'',800,false),ref,studio||free?null:now+20*minute,token(),token(),now,now,capacity,free?1:0,owner,end,start)
   check(row,'There is already a session or hold at this time.',409)
-  return studio?reply({id}):checkout(env.HOST_LINKS[price].url,ref,owner)
+  return studio||free?reply({id}):checkout(env.HOST_LINKS[price].url,ref,owner)
  }
  check(path==='update','Unknown action.',404)
  const id=clean(b.id,80),c=await get(env,'SELECT * FROM calls WHERE owner=? AND id=?',owner,id)
  check(c,'No matching session.',404)
+ if(b.action==='transcript'){
+  return reply({title:c.title,start:c.start,lines:await list(env,'SELECT name,text,created FROM captions WHERE room=? ORDER BY id',id)})
+ }
+ if(b.action==='assistant'){
+  const address=String(b.email||'').trim().toLowerCase()
+  check(!address||validEmail(address),'Enter a valid assistant address.')
+  await query(env,'UPDATE calls SET assistant=?,updated=? WHERE id=?',address||null,now,id).run()
+  return reply({ok:true})
+ }
  if(b.action==='notes'){
   await query(env,'UPDATE calls SET notes=?,updated=? WHERE id=?',clean(b.notes||'',2000,false),now,id).run()
  }else if(b.action==='invite'){
@@ -294,12 +338,31 @@ export async function remind(env,now=Date.now()){
  for(const c of due)await notifyOwner(env,'Session in '+Math.max(1,Math.round((c.start-now)/minute))+' minutes',(c.name||c.email||c.title)+' · '+when(c.start))
  return due.length
 }
+// After a call's room closes, its transcript goes by email to the host and to the assistant address the host chose.
+export async function sendTranscripts(env,now=Date.now()){
+ const due=await list(env,'SELECT * FROM calls WHERE mailed IS NULL AND end<? AND end>? AND EXISTS(SELECT 1 FROM captions WHERE room=calls.id) LIMIT 20',now-15*minute,now-3*day)
+ let sent=0
+ for(const c of due){
+  const claimed=await get(env,'UPDATE calls SET mailed=? WHERE id=? AND mailed IS NULL RETURNING id',now,c.id)
+  if(!claimed)continue
+  const lines=await list(env,'SELECT name,text,created FROM captions WHERE room=? ORDER BY id',c.id)
+  let text=transcriptText(c,lines)
+  if(text.length>180000)text=text.slice(0,180000)+'\n\n[The transcript is longer than one email. Download the full transcript from the meeting page.]'
+  const meet=c.owner!==env.OWNER
+  const intro='Transcript of '+c.title+'. It was made from each speaker’s own microphone while transcription was on, so it may miss or mishear some words.\n\n'
+  for(const to of [...new Set([c.owner,c.assistant].filter(validEmail))]){
+   await mail(env,to,'Transcript · '+c.title,intro+text,meet?'Meet4Biz':undefined).then(()=>sent++).catch(()=>{})
+  }
+ }
+ return sent
+}
 async function sweep(env,now){
  await env.DB.batch([
   query(env,'DELETE FROM codes WHERE issued<?',now-10*minute),query(env,'DELETE FROM sessions WHERE expires<?',now),
   query(env,'DELETE FROM signals WHERE created<?',now-3*minute),query(env,'DELETE FROM peers WHERE seen<?',now-2*minute),
   query(env,'DELETE FROM audience WHERE seen<?',now-3*minute),query(env,'DELETE FROM rtc WHERE created<?',now-6*hour),
   query(env,'DELETE FROM messages WHERE room IN (SELECT id FROM calls WHERE end<? OR status<>?)',now,'confirmed'),
+  query(env,'DELETE FROM captions WHERE created<?',now-30*day),
   query(env,"UPDATE calls SET status='expired',guest=NULL,host=NULL WHERE owner<>? AND status='hold' AND expires<?",env.OWNER,now),
   query(env,"UPDATE calls SET status='open',name='',email='',topic='',ref=NULL,expires=NULL WHERE owner=? AND status='hold' AND expires<?",env.OWNER,now)
  ])
@@ -309,7 +372,7 @@ export default {
   try{return await handle(req,env)}
   catch(e){return reply({error:e.status?e.message:'Could not complete this request. Please retry.'},e.status||500)}
  },
- async scheduled(event,env){const now=Date.now();await sweep(env,now);await keepWeekly(env,now,token).catch(()=>{});await remind(env,now).catch(()=>{})}
+ async scheduled(event,env){const now=Date.now();await sweep(env,now);await keepWeekly(env,now,token).catch(()=>{});await remind(env,now).catch(()=>{});await sendTranscripts(env,now).catch(()=>{})}
 }
 
 async function page(u,env,req){
@@ -317,7 +380,7 @@ async function page(u,env,req){
  const p=u.pathname
  if(u.origin===origin&&p.startsWith('/host'))return Response.redirect(home+'/host/'+u.search,302)
  if(u.origin===live&&p==='/')return Response.redirect(home+'/',302)
- const assets=['/coaching/text.woff2','/coaching/display.woff2','/coaching/italic.woff2','/coaching/studio.js','/coaching/studio.css','/coaching/welcome.js','/coaching/group.js','/coaching/room.js','/coaching/mark.svg']
+ const assets=['/coaching/text.woff2','/coaching/display.woff2','/coaching/italic.woff2','/coaching/studio.js','/coaching/studio.css','/coaching/welcome.js','/coaching/group.js','/coaching/room.js','/coaching/transcript.js','/coaching/mark.svg']
  const room=u.origin===live&&['/live/','/meet/'].includes(p)
  const target=assets.includes(p)||room?p:u.origin===home&&p==='/'?'/welcome/':u.origin===home&&['/host/','/host','/signin','/signup'].includes(p)?'/host/':null
  if(!target)return Response.redirect(home+'/',302)
