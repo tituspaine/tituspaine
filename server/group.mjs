@@ -65,7 +65,8 @@ export async function group(path,body,env){
   }
   const keys=host&&Number.isInteger(body.keyId)?{needKey:await rows("SELECT id,pq FROM audience WHERE room=? AND role='guest' AND seen>=? AND pq IS NOT NULL AND (envKey IS NULL OR envKey<>?) LIMIT 10",room,cut,body.keyId)}
    :!host&&member.env?{envelope:{keyId:member.envKey,env:member.env}}:{}
-  return reply({people,chat:chat.reverse(),speaker:activeSpeaker,transcribing:!!call.transcribe,...keys})
+  const sealed=!!(await first("SELECT 1 AS s FROM audience WHERE room=? AND role='host' AND seen>=? AND pq IS NOT NULL",room,cut))
+  return reply({people,chat:chat.reverse(),speaker:activeSpeaker,transcribing:!!call.transcribe,sealed,...keys})
  }
  if(action==='envelope'&&host){
   const keyId=body.keyId,env=body.env

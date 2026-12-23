@@ -99,8 +99,9 @@ async function api(action,data={}){
 const sfu=(path,body,method='POST')=>api('sfu',{path,method,body})
 // Post-quantum call encryption, always on. The host makes a room key; each person gets it sealed to their own
 // X-Wing (ML-KEM-768 + X25519) public key, so the meeting server only ever carries sealed keys. See coaching/e2ee.js.
-const E2E=window.M4BE2EE?.enabled&&window.M4BE2EE.supported?window.M4BE2EE:null
-const E2EWanted=!!window.M4BE2EE?.enabled
+let E2E=null
+const e2eReady=window.M4BE2EE?.enabled?window.M4BE2EE.selfTest().then(ok=>{if(ok)E2E=window.M4BE2EE}).catch(()=>{}):Promise.resolve()
+const sealedRoom=()=>!!(E2E&&room.sealed)
 let keypair=null,roomKey=null
 const readable=new Map()
 async function hostRoomKey(){
@@ -131,7 +132,7 @@ function shown(m){
  return 'Encrypted message'
 }
 function peer(){
- const pc=new RTCPeerConnection({iceServers:me.iceServers?.length?me.iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],...(E2E?E2E.config(true):{})})
+ const pc=new RTCPeerConnection({iceServers:me.iceServers?.length?me.iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],...(sealedRoom()||E2E&&isHost()?E2E.config(true):{})})
  return pc
 }
 function waitFor(pc,event,check,ms,optional=false){
@@ -215,7 +216,7 @@ async function publish(){
   const entries=available.map(t=>{
    const maxBitrate=t.kind==='video'?535000:30000
    const tx=pc.addTransceiver(t,{direction:'sendonly',sendEncodings:[{maxBitrate}]})
-   E2E?.protect(tx,t.kind)
+   if(sealedRoom()||E2E&&isHost())E2E.protect(tx,t.kind)
    return {tx,kind:t.kind,maxBitrate,trackName:crypto.randomUUID()}
   })
   current.senders=entries
@@ -317,7 +318,7 @@ async function receive(slot,p){
   const mids=new Set(result.tracks.map(t=>String(t.mid)))
   pc.ontrack=({track,transceiver})=>{
    if(incoming[slot]?.pc!==pc||!mids.has(String(transceiver.mid)))return
-   E2E?.protectReceiver(transceiver.receiver,track.kind)
+   if(sealedRoom())E2E.protectReceiver(transceiver.receiver,track.kind)
    const el=track.kind==='video'?$('video'):$(slot)
    el.srcObject=new MediaStream([track])
    if(track.kind==='video')el.hidden=false
@@ -414,8 +415,9 @@ $('compose').onsubmit=async e=>{
  if(!text||$('message').disabled)return
  $('message').disabled=true
  try{
-  if(E2E&&!roomKey)throw Error('Securing the room. Try again in a moment.')
-  await api('chat',{text:E2E?'e1:'+await E2E.seal(roomKey.id,text):text});$('message').value='';refresh()
+  const seal=sealedRoom()||E2E&&isHost()
+  if(seal&&!roomKey)throw Error('Securing the room. Try again in a moment.')
+  await api('chat',{text:seal?'e1:'+await E2E.seal(roomKey.id,text):text});$('message').value='';refresh()
  }
  catch(err){notify(err.message)}
  finally{$('message').disabled=false;$('message').focus()}
@@ -448,6 +450,8 @@ async function poll(){
   await keys(fresh)
   if(marker!==epoch)return
   const couldSpeak=canSpeak()
+  if(fresh.sealed&&!E2E&&!room.warnedSeal){notify('This room is post-quantum encrypted, but this browser couldn’t confirm it can open it. If video doesn’t show, use a current Safari, Chrome, Edge or Firefox.')}
+  fresh.warnedSeal=room.warnedSeal||fresh.sealed&&!E2E
   room=fresh
   pollFailures=0
   window.M4BTranscript?.state(fresh.transcribing)
@@ -493,7 +497,7 @@ $('door').onsubmit=async e=>{
  if(!name){set('problem','Enter a display name.');return}
  $('enter').disabled=true
  set('problem','Connecting…')
- if(E2EWanted&&!E2E){set('problem','This browser can’t join post-quantum encrypted rooms. Open the link in a current version of Safari, Chrome, Edge or Firefox.');$('enter').disabled=false;return}
+ await Promise.race([e2eReady,new Promise(r=>setTimeout(r,4000))])
  try{
   if(E2E){keypair||=E2E.keypair();await E2E.require()}
   const membership=await api('join',E2E?{name,pq:keypair.publicKey}:{name})

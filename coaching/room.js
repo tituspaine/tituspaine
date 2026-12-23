@@ -135,8 +135,8 @@ let room,link,channel,partner,epoch,interval,after=0,loop,mediaVersion=0,started
 let video,audio,screen,lastHello=0,noticeTimer,retry=0,joining=false
 let senders={},device={audio:'',video:''}
 // Post-quantum call encryption: always on when both browsers support it. See coaching/e2ee.js.
-const E2E=window.M4BE2EE?.enabled&&window.M4BE2EE.supported?window.M4BE2EE:null
-let keypair=null
+let E2E=null,keypair=null
+const e2eReady=window.M4BE2EE?.enabled?window.M4BE2EE.selfTest().then(ok=>{if(ok)E2E=window.M4BE2EE}).catch(()=>{}):Promise.resolve()
 async function useKeys(secret,epochKey,base,isHost){
  const salt=new TextEncoder().encode(epochKey)
  const hostKey=await E2E.hkdf(secret,'meet4biz call host to guest',salt),guestKey=await E2E.hkdf(secret,'meet4biz call guest to host',salt)
@@ -372,7 +372,10 @@ async function receive(s){
  const host=room.role==='host',to=s.from
  if(s.type==='hello'){
   if(host)await signal('hello',{to})
-  else await signal('welcome',{to,...(keypair?{pq:keypair.publicKey}:{})})
+  else{
+   if(E2E&&!keypair)keypair=E2E.keypair()
+   await signal('welcome',{to,...(keypair?{pq:keypair.publicKey}:{})})
+  }
   return
  }
  if(!s.to)return
@@ -486,6 +489,7 @@ async function join(){
   const nickname=$('#nickLabel').hidden?'':$('#nick').value.trim()
   if(!$('#nickLabel').hidden&&!nickname){status('Before joining');txt('#intro p','Enter the nickname others will see.');$('#nick').focus();return}
   if(nickname)try{localStorage.setItem('m4b-name',nickname)}catch{}
+  await Promise.race([e2eReady,new Promise(r=>setTimeout(r,4000))])
   if(E2E&&!keypair)keypair=E2E.keypair()
   const session=await api('join',nickname?{name:nickname}:{})
   if(v!==mediaVersion)return

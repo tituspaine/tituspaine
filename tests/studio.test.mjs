@@ -467,3 +467,37 @@ console.log('PASS refunded state, disabled room')
  assert.equal((await request('group/chat',{token:gt,device:gd,id:g.id,text:'x'.repeat(500)})).status,400)
  console.log('PASS group room keys sealed per person, sealed chat')
 }
+{
+ // Frame sealing in the media encryption worker: round trip, tampering, wrong key and unsealed frames.
+ const vm=await import('node:vm')
+ const make=()=>{const self={postMessage(){}};vm.runInNewContext(readFileSync(new URL('../coaching/e2ee-worker.js',import.meta.url),'utf8'),{self,crypto:globalThis.crypto,TransformStream,Uint8Array,Math});return self}
+ const send=make(),recv=make(),other=make()
+ const key=crypto.getRandomValues(new Uint8Array(32)),wrong=crypto.getRandomValues(new Uint8Array(32))
+ for(const [w,k] of [[send,key],[recv,key],[other,wrong]]){await w.onmessage({data:{op:'key',id:9,raw:k.buffer}});await w.onmessage({data:{op:'send',id:9}});await w.onmessage({data:{op:'require',on:true}})}
+ async function run(worker,side,kind,frames){
+  const out=[]
+  let resolve;const done=new Promise(r=>resolve=r)
+  const readable=new ReadableStream({start(c){for(const f of frames)c.enqueue(f);c.close()}})
+  const writable=new WritableStream({write(f){out.push(f)},close(){resolve()}})
+  await worker.onmessage({data:{op:'stream',side,kind,readable,writable}})
+  await done
+  return out
+ }
+ const plain=[{type:'key',data:new Uint8Array(400).map((_,i)=>i%251).buffer},{type:'delta',data:new Uint8Array([1,2,3,4,5,6,7,8,9,10,11,12]).buffer}]
+ const copy=fs=>fs.map(f=>({type:f.type,data:f.data.slice(0)}))
+ const sealed=await run(send,'send','video',copy(plain))
+ assert.equal(sealed.length,2)
+ const s0=new Uint8Array(sealed[0].data)
+ assert.deepEqual([...s0.subarray(0,10)],[...new Uint8Array(plain[0].data).subarray(0,10)],'codec header stays readable')
+ assert.notDeepEqual([...s0.subarray(10,40)],[...new Uint8Array(plain[0].data).subarray(10,40)],'picture data is sealed')
+ assert.equal(s0.at(-1),0x51);assert.equal(s0.at(-2),9)
+ const opened=await run(recv,'recv','video',copy(sealed))
+ assert.deepEqual(opened.map(f=>[...new Uint8Array(f.data)]),plain.map(f=>[...new Uint8Array(f.data)]))
+ assert.equal((await run(other,'recv','video',copy(sealed))).length,0,'wrong key opens nothing')
+ const tampered=copy(sealed);new Uint8Array(tampered[0].data)[20]^=1
+ assert.equal((await run(recv,'recv','video',tampered)).length,1,'a changed frame is dropped')
+ assert.equal((await run(recv,'recv','video',copy(plain))).length,0,'unsealed frames are refused once encryption is on')
+ const audio=await run(send,'send','audio',[{data:new Uint8Array([7,1,2,3,4]).buffer}])
+ assert.deepEqual([...new Uint8Array((await run(recv,'recv','audio',audio))[0].data)],[7,1,2,3,4])
+ console.log('PASS media frame sealing: round trip, wrong key, tampering, unsealed frames, audio')
+}

@@ -23,6 +23,7 @@ button:hover{background:#e8ebe8}input{cursor:text;font-weight:400}
 select{padding:17px 14px;border:1px solid #9da8a4;border-radius:10px;font:400 17px Meet,sans-serif;background:#fff;color:inherit;min-height:56px}
 #ready{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(640px,100%)}#ready p{margin:0;font-size:18px}.share{display:flex;gap:10px;width:100%}.share input{flex:1;min-width:0}#ready .go{padding:17px 24px;border-radius:10px;min-height:56px;justify-content:center}
 @media(max-width:590px){.share{flex-direction:column}}
+#pq{text-align:left;max-width:760px;margin:46px auto 0;padding:26px 28px;border:1px solid #cad1cd;border-radius:14px;background:#fff}#pq h2{margin:0 0 10px;font-size:24px;font-weight:600;letter-spacing:-.02em}#pq p{font-size:16px;max-width:none;margin:0 0 12px;color:#3c4543;text-wrap:pretty}#pq ul{margin:0 0 12px;padding-left:20px;color:#3c4543}#pq li{margin:7px 0}#pq .fine{font-size:14px;color:#59615c;margin:0}#pq a{display:inline;color:#1c43c6;text-decoration:underline}
 small{display:block;margin-top:22px;font-size:15px;color:#535c5a}
 footer{border-top:1px solid #cad1cd;color:#59615c;font-size:14px}
 [hidden]{display:none!important}button{gap:12px}form{margin-top:18px}#error{color:#932a17;margin-top:12px}
@@ -35,5 +36,11 @@ footer{border-top:1px solid #cad1cd;color:#59615c;font-size:14px}
 <section id="ready" hidden><p id="readyText"></p><div class="share"><input id="guestLink" readonly aria-label="Guest link"><button type="button" id="copy">Copy guest link</button></div><a id="enter" class="go">Join as host</a><small id="hostKeep"></small></section>
 <form id="joinForm" hidden><input type="url" required aria-label="Invitation link" placeholder="Paste the invitation link" autocomplete="off"><button>Join</button></form>
 <div id="error" role="alert"></div>
-<small>No account needed. Free one-on-one calls with no time limit, and free group rooms for up to 25 people.</small></main>
+<small>No account needed. Free one-on-one calls with no time limit, and free group rooms for up to 25 people.</small>
+<section id="pq" aria-labelledby="pqTitle"><h2 id="pqTitle">Post-quantum protection, free for everyone</h2>
+<p>Some attackers record encrypted calls today, hoping a future quantum computer can unlock them. Meet4Biz is built so that recording won’t help them. It’s always on, automatic, and the same on the free plan as on paid rooms.</p>
+<ul><li><b>Your calls:</b> video, audio and chat are locked inside your browser with a fresh key for every call, made with ML-KEM-768, the new post-quantum standard, together with X25519. Meet4Biz’s servers only pass along locked keys.</li>
+<li><b>Your connection to Meet4Biz:</b> pages and links travel over post-quantum encrypted connections in current Chrome, Edge, Firefox and Safari.</li>
+<li><b>Stored meeting details:</b> kept encrypted with AES-256, which quantum computers aren’t expected to break.</li></ul>
+<p class="fine">If a browser can’t do this, the call still works and shows “standard encryption”. Transcripts, when the host turns them on, use your browser’s speech service. <a href="/check/">Check your browser</a></p></section></main>
 <footer><span>Meet4Biz by Orendrix</span></footer></body></html>
