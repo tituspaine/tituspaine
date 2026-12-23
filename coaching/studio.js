@@ -40,7 +40,7 @@ function login(code=false){
  modal.close();sheet.innerHTML='';data=null;current=null;section='Calendar';selected=Date.now();$('#account').innerHTML=''
  node.innerHTML='<section class="login"><div class="kicker">'+(studio?'Titus Paine · Owner access':'Meet4Biz · Private meetings')+'</div><h1>'+
  (code?'Check your inbox':studio?'Coaching studio':'Host a video call')+'</h1><p>'+
- (code?'Enter the sign-in code sent to '+(studio?'the owner’s inbox':escapeHTML(mail))+'.':studio?'Sign in to manage the private calendar, invitations and payments.':'Present live, share a screen and bring a guest on stage. $10 per hour for up to 100 people, plus $5 per hour for each additional 100. Tax included.')+
+ (code?'Enter the sign-in code sent to '+(studio?'the owner’s inbox':escapeHTML(mail))+'.':studio?'Sign in to manage the private calendar, invitations and payments.':'Free one-on-one calls with no time limit, and free group rooms for up to 25 people. Paid rooms hold up to 500 people at $10 per hour per 100. Tax included.')+
  '</p><form id="'+(code?'verify':'code')+'">'+(code?input('Sign-in code','code','','required inputmode="numeric" autocomplete="one-time-code"'):studio?'':input('Host email','email',mail,'required type="email" autocomplete="email"'))+
  '<button class="primary">'+(code?'Sign in':'Email a sign-in code')+'</button>'+(code?button('reset','Back to sign-in'):'')+'</form></section>'
  if(code)$('[name=code]').focus()
@@ -71,7 +71,7 @@ function calendar(){
 function render(){
  const tabs=studio?['Calendar','Sessions','Requests','Clients','Income']:['Calendar','Sessions','Payments']
  $('#account').innerHTML='<small>'+escapeHTML(data.email)+'</small>'+button('reload','Refresh')+button('logout','Sign out')
- node.innerHTML='<div class="row"><div><div class="kicker">'+(studio?'Coaching studio':'Meet4Biz · Host')+'</div><h1>'+section+'</h1></div>'+'<div class="tools">'+button('new','Schedule')+button('now','Start now','primary')+'</div></div><nav>'+tabs.map(tab=>'<button data-op="tab" data-id="'+tab+'" aria-pressed="'+(section===tab)+'">'+tab+'</button>').join('')+'</nav><div id="view"></div>'
+ node.innerHTML='<div class="row"><div><div class="kicker">'+(studio?'Coaching studio':'Meet4Biz · Host')+'</div><h1>'+section+'</h1></div>'+'<div class="tools">'+button('new','Schedule')+button('now','Start now','primary')+'</div></div>'+(data.free?'<p class="sub">Free one-on-one calls have no time limit. Free group time this month: '+(data.free.groupMinutesUsed/60)+' of 10 hours used'+(data.free.groupPaused?'. Free group rooms are paused until next month.':'.')+'</p>':'')+'<nav>'+tabs.map(tab=>'<button data-op="tab" data-id="'+tab+'" aria-pressed="'+(section===tab)+'">'+tab+'</button>').join('')+'</nav><div id="view"></div>'
  const view=$('#view')
  if(section==='Calendar')view.innerHTML=calendar()
  else if(section==='Requests')view.innerHTML=rows(data.leads.filter(l=>!l.archived),l=>'<div class="entry"><time>'+day(l.created)+'</time><div><h3>'+escapeHTML(l.name)+'</h3><p>'+escapeHTML(l.format)+'</p><p class="sub">'+escapeHTML(l.topic)+'</p></div>'+button('lead','Review','',l.id)+'</div>','No outstanding requests.')
@@ -109,7 +109,7 @@ function creation(lead,now=false){
  input('Title','title',studio&&!now?'Private AI consultation':'Private meeting','required maxlength="80"')+
  (now?'<input type="hidden" name="start" value="now">':input('Starts · '+escapeHTML(zone),'start',stamp(start),'type="datetime-local" required'))+
  '<label>Length<select name="duration">'+(studio?[60,15,30,45,90,120,180,240]:[60,120]).map(n=>'<option value="'+n+'">'+n+' minutes</option>').join('')+'</select></label>'+
- '<label id="capacity">Room<select name="capacity">'+('<option value="2">One-on-one video</option>')+[100,200,300,400,500].map(n=>'<option value="'+n+'">Up to '+n+' people</option>').join('')+'</select></label>'+
+ '<label id="capacity">Room<select name="capacity">'+(studio?'<option value="2">One-on-one video</option>':'<option value="free-2">Free · One-on-one, no time limit</option><option value="free-25"'+(data.free?.groupPaused?' disabled':'')+'>Free · Group up to 25 people, 60 minutes</option><option value="2">Paid · One-on-one</option>')+[100,200,300,400,500].map(n=>'<option value="'+n+'">'+(studio?'':'Paid · ')+'Up to '+n+' people</option>').join('')+'</select></label>'+
  '<div id="guest">'+input('Guest name','name',lead?.name||'','maxlength="80"')+input('Email for invitation','email',lead?.email||'','type="email" maxlength="254"')+'</div>'+
  '<label id="topic">Session goals<textarea name="topic" maxlength="800">'+escapeHTML(lead?.topic)+'</textarea></label><p class="sub" id="info"></p><button class="primary" id="create-button"></button></form>')
  const form=$('#create'),f=form.elements
@@ -119,9 +119,16 @@ function creation(lead,now=false){
   if(open)f.duration.value='60'
   $('#guest').hidden=$('#topic').hidden=!direct||!studio
   f.name.required=f.email.required=studio&&direct&&!now&&f.capacity.value==='2'
-  const total=(5+Math.max(100,Number(f.capacity.value))/20)*100*Number(f.duration.value)/60
-  $('#info').textContent=studio?(now?'Guest details are optional. Copy the private guest link after starting.':direct?'Save first, then send the invitation. This entry does not collect payment.':open?'This time will appear on the public booking page.':'This time will stay private.'):'Tax included. Pay with '+data.email+'. Send invitations after payment is confirmed.'
-  $('#create-button').textContent=studio?(now?'Start meeting':open?'Publish time':'Save entry'):'Pay '+dollars(total)+' with Stripe'
+  const free=f.capacity.value.startsWith('free'),people=Number(f.capacity.value.replace('free-',''))
+  if(!studio){
+   const lengths=free?(people===2?data.free.oneOnOne:[60]):[60,120],keep=Number(f.duration.value)
+   f.duration.innerHTML=lengths.map(n=>'<option value="'+n+'">'+(n===1440?'All day':n<60?n+' minutes':n/60+(n===60?' hour':' hours'))+'</option>').join('')
+   f.duration.value=lengths.includes(keep)?keep:lengths.includes(60)?60:lengths[0]
+  }
+  const total=(5+Math.max(100,people)/20)*100*Number(f.duration.value)/60
+  const left=data.free?Math.max(0,data.free.groupMinutes-data.free.groupMinutesUsed)/60:0
+  $('#info').textContent=studio?(now?'Guest details are optional. Copy the private guest link after starting.':direct?'Save first, then send the invitation. This entry does not collect payment.':open?'This time will appear on the public booking page.':'This time will stay private.'):free?(people===2?'Free. Video goes directly between you and your guest.':'Free. '+left+' of 10 free group hours left this month.')+' Send invitations after creating it.':'Tax included. Pay with '+data.email+'. Send invitations after payment is confirmed.'
+  $('#create-button').textContent=studio?(now?'Start meeting':open?'Publish time':'Save entry'):free?(now?'Start free meeting':'Create free meeting'):'Pay '+dollars(total)+' with Stripe'
  }
  form.onchange=setup;setup()
 }
@@ -134,12 +141,13 @@ function details(c){
  (c.paid?'<p>'+dollars(c.paid)+' paid</p>':'')+
  (active?'<div class="tools"><a href="'+room+encodeURIComponent(c.host)+'" rel="noreferrer" target="_blank" class="btn primary">Join as host</a>'+button('copy','Copy guest link')+'</div><section><form id="invite">'+input('Send a guest invitation','email',c.email,'type="email" required')+'<button>Send invitation</button></form><small>'+(c.invited?'Last sent '+day(c.invited)+' at '+time(c.invited):'No invitation sent yet.')+'</small></section>':'')+
  (canMove?'<section class="tools">'+button('move','Reschedule')+(active?button('complete','Mark complete'):'')+button('cancel','Cancel','negative')+'</section>':'')+
+ (c.status==='confirmed'||c.status==='complete'?'<section><h3 class="key">Transcript</h3><p class="sub">Turn the transcript on from inside the call. Everyone in the call sees a notice while it is on. After the call it is emailed to you'+(c.assistant?' and '+escapeHTML(c.assistant):'')+'.</p><div class="tools">'+button('transcript','Download transcript')+'</div><form id="assistant">'+input('Also send the transcript to an assistant','email',c.assistant||'','type="email" maxlength="254" placeholder="assistant@example.com"')+'<button>Save address</button></form></section>':'')+
  '<section><form id="notes"><label>Private notes<textarea maxlength="2000" rows="4" name="notes">'+escapeHTML(c.notes)+'</textarea></label><button>Save notes</button></form></section>')
 }
 async function update(action,body={}){
  await api('update',{action,id:current.id,...body})
  await load()
- notify(({invite:'Invitation sent.',move:'Time changed. Send a new invitation if needed.',cancel:'Cancelled. Notify participants separately.',notes:'Notes saved.'})[action]||'Session updated.')
+ notify(({assistant:'Assistant address saved.',invite:'Invitation sent.',move:'Time changed. Send a new invitation if needed.',cancel:'Cancelled. Notify participants separately.',notes:'Notes saved.'})[action]||'Session updated.')
 }
 async function click(op,id){
  const lead=data?.leads?.find(l=>l.id===id)
@@ -158,6 +166,14 @@ async function click(op,id){
   case 'lead':return panel(lead.name,'<p>'+escapeHTML(lead.email)+'</p><p>'+escapeHTML(lead.topic)+'</p><div class="tools">'+button('new','Schedule','primary',id)+'<a class="btn" href="mailto:'+encodeURIComponent(lead.email).replace('%40','@')+'">Reply</a>'+button('archive','Archive','',id)+'</div>')
   case 'archive':await api('archive',{id});return load()
   case 'client':return panel(id,rows(data.calls.filter(c=>c.email===id),callRow,''))
+  case 'transcript':{
+   const r=await api('update',{action:'transcript',id:current.id})
+   if(!r.lines.length)return notify('Nothing has been transcribed for this meeting.')
+   const text=[r.title,new Date(r.start).toLocaleString(),'',...r.lines.map(l=>'['+time(l.created)+'] '+l.name+': '+l.text)].join('\n')+'\n'
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=(r.title||'meeting').replace(/[^\w -]+/g,'').trim().slice(0,60)+' transcript.txt'
+   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+   return
+  }
   case 'copy':{
    const room=id?data.calls.find(c=>c.id===id):current
    const text='https://livecall.meet4biz.com'+(room.capacity>2?'/live/#':'/meet/#')+room.guest
@@ -177,6 +193,7 @@ async function submit(form){
  if(form.id==='create'){
   if(values.start<=Date.now())throw Error('Select a future time.')
   values.mode=values.mode||'confirmed'
+  if(String(values.capacity).startsWith('free-')){values.plan='free';values.capacity=values.capacity.slice(5)}
   values.capacity=values.mode==='confirmed'?Number(values.capacity):2
   values.duration=Number(values.duration||60)
   if(values.mode!=='confirmed')values.name=values.email=values.topic=''

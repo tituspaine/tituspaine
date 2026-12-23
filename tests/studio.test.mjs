@@ -277,3 +277,119 @@ console.log('PASS refunded state, disabled room')
  assert.ok(!(r.headers.get('location')||'').includes('tituspaine.com'))
  console.log('PASS Meet4Biz pages on meet4biz.com')
 }
+{
+ // Meet4Biz free plan: free one-on-one and group rooms, monthly limits, the free video meter and its hard stops.
+ const {FREE}=await import('../server/free.mjs')
+ const {sendTranscripts}=await import('../server/studio.mjs')
+ hostMode=true
+ const signIn=async account=>{
+  await ok('code',{email:account},'')
+  const code=sent.at(-1).text.match(/\b\d{6,10}\b/)[0]
+  const s=await request('verify',{email:account,code},'')
+  assert.equal(s.status,200);currentCookie=s.cookie
+ }
+ db.exec('DELETE FROM usage')
+ await signIn('free@example.org')
+ const soon=Date.now()+60000,base={title:'Free chat',mode:'confirmed',name:'',email:'',topic:'',hostName:'Free Host',plan:'free'}
+ const one=await ok('create',{...base,capacity:2,duration:1440,start:soon})
+ let c=row(one.id)
+ assert.equal(c.status,'confirmed');assert.equal(c.price,0);assert.equal(c.free,1);assert.equal(c.end-c.start,1440*60000)
+ assert.equal((await request('create',{...base,capacity:2,duration:45,start:soon+2*day()})).status,400)
+ assert.equal((await request('create',{...base,capacity:25,duration:120,start:soon+2*day()})).status,400)
+ assert.equal((await request('create',{...base,capacity:100,duration:60,start:soon+2*day()})).status,400)
+ const groups=[]
+ for(let i=0;i<10;i++)groups.push((await ok('create',{...base,title:'Free group '+i,capacity:25,duration:60,start:soon+2*day()+i*2*hour})).id)
+ const over=await request('create',{...base,capacity:25,duration:60,start:soon+5*day()})
+ assert.equal(over.status,409);assert.match(over.body.error,/10 free group hours/)
+ const dash=await ok('dashboard')
+ assert.equal(dash.free.groupMinutesUsed,600);assert.equal(dash.free.groupPaused,false)
+ // Paid hosting is unchanged.
+ assert.ok((await ok('create',{...base,plan:'',capacity:100,duration:60,start:soon+7*day()})).url)
+ // Group room starting now, for the meter and transcript checks.
+ db.prepare("UPDATE calls SET start=?,end=? WHERE id=?").run(Date.now()-60000,Date.now()+hour,groups[0])
+ console.log('PASS free one-on-one with no time limit, free group rooms of 25 for 60 minutes, 10 free group hours a month')
+
+ // Monthly pause on new free group rooms, then the hard stop.
+ db.prepare('INSERT INTO usage(month,mb) VALUES(?,?)').run(new Date().toISOString().slice(0,7),FREE.pauseNewGroupsMb)
+ await signIn('second@example.org')
+ const paused=await request('create',{...base,capacity:25,duration:60,start:soon+day()})
+ assert.equal(paused.status,409);assert.match(paused.body.error,/paused/)
+ assert.ok((await ok('create',{...base,capacity:2,duration:60,start:soon+day()})).id,'free one-on-one still works')
+ assert.equal((await ok('dashboard')).free.groupPaused,true)
+ hostMode=false
+ const g=row(groups[0])
+ assert.ok((await ok('group/join',{token:g.host,device:crypto.randomUUID(),name:'Host'})).id,'free room opens below the hard stop')
+ db.exec('UPDATE usage SET mb='+FREE.hardStopMb)
+ const stopped=await request('group/join',{token:g.guest,device:crypto.randomUUID(),name:'Late guest'})
+ assert.equal(stopped.status,403);assert.match(stopped.body.error,/paused/)
+ let relays=0
+ env.TURN_ID='turn-local';env.TURN_SECRET='x'
+ const realFetch=globalThis.fetch
+ globalThis.fetch=async()=>{relays++;throw Error('no network in tests')}
+ const f=row(one.id)
+ db.prepare('UPDATE calls SET start=? WHERE id=?').run(Date.now()-60000,one.id)
+ const fh=await ok('room/join',{token:f.host})
+ assert.equal(relays,0,'no relay for free calls past the hard stop')
+ assert.ok(fh.iceServers.every(s=>String(s.urls).startsWith('stun:')))
+ db.exec('DELETE FROM usage')
+ await ok('room/join',{token:f.guest})
+ assert.equal(relays,1,'relay offered again under the limit')
+ globalThis.fetch=realFetch;delete env.TURN_ID;delete env.TURN_SECRET
+ console.log('PASS free group rooms pause at 600 GB, hard stop at 700 GB, one-on-one keeps working without the relay')
+
+ // Meter: free calls add estimated video use; paid calls do not.
+ db.exec('DELETE FROM usage')
+ const fg=await ok('room/join',{token:f.guest})
+ db.prepare("UPDATE peers SET seen=? WHERE room=? AND role='guest'").run(Date.now()-10000,one.id)
+ const p1=await ok('room/poll',{token:f.guest,peerId:fg.peerId,after:0})
+ const mb=get('SELECT mb FROM usage').mb
+ assert.ok(mb>9*FREE.directMbPerSecond&&mb<=20*FREE.directMbPerSecond,'one-on-one meter '+mb)
+ assert.equal(p1.transcribing,false)
+ console.log('PASS free video meter')
+
+ // One-on-one transcript: host turns it on, each side adds its own words, only the host downloads.
+ const fh2=await ok('room/join',{token:f.host})
+ assert.equal((await request('room/caption',{token:f.guest,peerId:fg.peerId,text:'too early'})).status,409)
+ assert.equal((await request('room/transcribe',{token:f.guest,peerId:fg.peerId,on:true})).status,403)
+ assert.equal((await ok('room/transcribe',{token:f.host,peerId:fh2.peerId,on:true})).transcribing,true)
+ assert.equal((await ok('room/poll',{token:f.guest,peerId:fg.peerId,after:0})).transcribing,true)
+ await ok('room/caption',{token:f.host,peerId:fh2.peerId,text:'Welcome to the call.'})
+ await ok('room/caption',{token:f.guest,peerId:fg.peerId,text:'Thanks,\u0000 glad to be here.'})
+ assert.equal((await request('room/transcript',{token:f.guest,peerId:fg.peerId})).status,403)
+ const tr=await ok('room/transcript',{token:f.host,peerId:fh2.peerId})
+ assert.deepEqual(tr.lines.map(l=>l.name+': '+l.text),['Free Host: Welcome to the call.','Guest: Thanks, glad to be here.'])
+ console.log('PASS one-on-one transcript')
+
+ // Group transcript: only the host or the invited speaker is transcribed.
+ db.exec('DELETE FROM usage')
+ const gh=await ok('group/join',{token:g.host,device:crypto.randomUUID(),name:'Group Host'})
+ const gdev=crypto.randomUUID(),gg=await ok('group/join',{token:g.guest,device:gdev,name:'Listener'})
+ const hostDevice=get("SELECT device FROM audience WHERE id=?",gh.id).device.slice(5)
+ await ok('group/transcribe',{token:g.host,device:hostDevice,id:gh.id,on:true})
+ await ok('group/caption',{token:g.host,device:hostDevice,id:gh.id,text:'Agenda first.'})
+ assert.equal((await request('group/caption',{token:g.guest,device:gdev,id:gg.id,text:'side talk'})).status,403)
+ assert.equal((await request('group/transcript',{token:g.guest,device:gdev,id:gg.id})).status,403)
+ const st=await ok('group/state',{token:g.guest,device:gdev,id:gg.id})
+ assert.equal(st.transcribing,true)
+ assert.deepEqual((await ok('group/transcript',{token:g.host,device:hostDevice,id:gh.id})).lines.map(l=>l.text),['Agenda first.'])
+ db.prepare('UPDATE audience SET seen=? WHERE id=?').run(Date.now()-12000,gg.id)
+ await ok('group/state',{token:g.guest,device:gdev,id:gg.id})
+ assert.ok(get('SELECT mb FROM usage').mb>=11*FREE.groupMbPerSecond,'group meter')
+ console.log('PASS group transcript and meter')
+
+ // Host page: download, assistant address, and the transcript email after the call.
+ hostMode=true
+ await signIn('free@example.org')
+ assert.equal((await ok('update',{action:'transcript',id:one.id})).lines.length,2)
+ assert.equal((await request('update',{action:'assistant',id:one.id,email:'not an address'})).status,400)
+ await ok('update',{action:'assistant',id:one.id,email:'Notes@Example.org'})
+ db.prepare('UPDATE calls SET end=? WHERE id=?').run(Date.now()-20*60000,one.id)
+ const before=sent.length
+ assert.equal(await sendTranscripts(env),2)
+ const mails=sent.slice(before)
+ assert.deepEqual(mails.map(m=>m.to).sort(),['free@example.org','notes@example.org'])
+ assert.ok(mails.every(m=>m.text.includes('Free Host: Welcome to the call.')&&m.from.name==='Meet4Biz'))
+ assert.equal(await sendTranscripts(env),0,'sent once')
+ hostMode=false
+ console.log('PASS transcript download, assistant address and email after the call')
+}

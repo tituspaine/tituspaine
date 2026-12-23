@@ -410,6 +410,7 @@ async function poll(){
   const couldSpeak=canSpeak()
   room=fresh
   pollFailures=0
+  window.M4BTranscript?.state(fresh.transcribing)
   if(couldSpeak&&!canSpeak()){dropLocal();notify('Your turn has ended.')}
   if(!couldSpeak&&canSpeak())notify('The host invited you to speak. Select Start mic when ready.')
   render()
@@ -431,6 +432,7 @@ function leave(reason=''){
  epoch++;clearTimeout(timer);busy=again=false
  const previous=me
  me=null
+ window.M4BTranscript?.detach()
  dropLocal()
  closeSub('presenter');closeSub('participant')
  $('video').srcObject=null;$('video').hidden=true
@@ -454,6 +456,7 @@ $('door').onsubmit=async e=>{
   const membership=await api('join',{name})
   epoch++
   me=membership
+  window.M4BTranscript?.attach({host:me.role==='host',transcribing:me.transcribing,send:(path,body)=>api(path,body),mic:()=>!!audio&&audio.enabled&&audio.readyState==='live'&&canSpeak()})
   set('title',me.title)
   set('standby','Connecting…');set('hint','');set('caption','')
   $('foyer').hidden=true;$('room').hidden=false

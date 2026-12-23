@@ -406,6 +406,7 @@ async function poll(session){
  try{
   const result=await api('poll',{after})
   if(room!==session)return
+  window.M4BTranscript?.state(result.transcribing)
   if(!result.online&&link)disconnect()
   for(const msg of result.messages){
    if(room!==session)return
@@ -436,6 +437,7 @@ function leave(message='Meeting left.'){
  const old=room
  const peerId=old?.peerId
  room=null;mediaVersion++
+ window.M4BTranscript?.detach()
  clearInterval(interval);clearTimeout(loop)
  if(old)fetch(endpoint+'leave',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,peerId}),keepalive:true}).catch(()=>{})
  for(const track of [screen,audio,video])track?.stop()
@@ -465,6 +467,7 @@ async function join(){
   if(v!==mediaVersion)return
   room=session
   partner=(room.role==='host'?room.name:room.hostName)||'Guest'
+  window.M4BTranscript?.attach({host:room.role==='host',transcribing:room.transcribing,send:(path,body)=>api(path,body),mic:()=>!!audio&&audio.enabled&&audio.readyState==='live'})
   started=Date.now()
   after=retry=lastHello=0
   $('#app').classList.add('active')
