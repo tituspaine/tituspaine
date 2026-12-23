@@ -1,5 +1,5 @@
 {
-  // Booking, payment, studio and video-call API for tituspaine.com (Cloudflare Worker "meet4biz-next").
+  // Booking, payment and studio API for tituspaine.com, and the Meet4Biz site and calls on meet4biz.com (Cloudflare Worker "meet4biz-next").
   // Deployed by Cloudflare Workers Builds when server/ changes on main: npx wrangler deploy -c server/wrangler.jsonc
   // Secrets (OWNER, INBOX, STRIPE_SIGNING, SFU_SECRET, TURN_SECRET, VAPID_PRIVATE, VAPID_PUBLIC) live in Cloudflare only.
   "$schema": "../node_modules/wrangler/config-schema.json",
@@ -11,7 +11,11 @@
   "routes": [
     {"pattern": "tituspaine.com/api/coach/*", "zone_name": "tituspaine.com"},
     {"pattern": "tituspaine.com/api/coaching", "zone_name": "tituspaine.com"},
-    {"pattern": "tituspaine.com/host/*", "zone_name": "tituspaine.com"}
+    {"pattern": "tituspaine.com/host/*", "zone_name": "tituspaine.com"},
+    // Meet4Biz runs on its own domains. Keep these so every deploy keeps meet4biz.com and the call links on this Worker.
+    {"pattern": "meet4biz.com", "custom_domain": true},
+    {"pattern": "www.meet4biz.com", "custom_domain": true},
+    {"pattern": "livecall.meet4biz.com", "custom_domain": true}
   ],
   "triggers": {"crons": ["*/10 * * * *"]},
   "d1_databases": [{"binding": "DB", "database_name": "titus-coaching-studio", "database_id": "f4ed3bbe-4493-4da3-88dc-3880e15b6b39"}],
