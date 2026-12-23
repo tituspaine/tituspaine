@@ -49,7 +49,7 @@ document.body.innerHTML=`
 <section id="foyer"><form id="door">
  <div class="brand">Meet4Biz</div><h1>Join the room.</h1>
  <p>Everyone in the room can see this name. The microphone and camera stay off until enabled.</p>
- <label>Display name<input id="name" required autocomplete="name" maxlength="50" placeholder="Full name"></label>
+ <label>Your name<input id="name" required autocomplete="nickname" maxlength="50" placeholder="The name others will see"></label>
  <button class="hot" id="enter">Join meeting</button><p id="problem" role="alert"></p>
 </form></section>
 <section hidden id="room">
@@ -449,6 +449,7 @@ window.addEventListener('pagehide',()=>leave())
 $('door').onsubmit=async e=>{
  e.preventDefault()
  const name=$('name').value.trim()
+ try{if(name)localStorage.setItem('m4b-name',name)}catch{}
  if(!name){set('problem','Enter a display name.');return}
  $('enter').disabled=true
  set('problem','Connecting…')
@@ -465,6 +466,7 @@ $('door').onsubmit=async e=>{
  }catch(err){set('problem',err.message||'Could not join this room.')}
  finally{$('enter').disabled=false}
 }
+try{$('name').value||=localStorage.getItem('m4b-name')||''}catch{}
 if(!token||!window.RTCPeerConnection){
  set('problem',token?'Open the invitation in a browser that supports video calls.':'Open the complete meeting link from the host.')
  $('enter').disabled=true

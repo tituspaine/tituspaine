@@ -108,6 +108,7 @@ select{margin-top:7px}dialog button{width:100%;margin-top:26px}
  <div class="kicker">${icon('lock')}Private meeting</div>
  <h1>Ready to join?</h1>
  <p>Check the camera and microphone first, or join with both off.</p>
+ <label id="nickLabel" hidden style="display:block;margin:0 0 6px;color:var(--sub)">Your nickname<input id="nick" maxlength="50" autocomplete="nickname" placeholder="The name others will see" style="margin-top:7px"></label>
  <button id="enable">${icon('camera')}Enable camera &amp; mic</button>
  <button class="primary" id="join">Join meeting ${icon('arrow')}</button>
  <a href="/" hidden>Back to Meet4Biz</a>
@@ -407,6 +408,7 @@ async function poll(session){
   const result=await api('poll',{after})
   if(room!==session)return
   window.M4BTranscript?.state(result.transcribing)
+  if(result.partner&&result.partner!==partner){partner=result.partner;if(!link)status('Waiting for '+partner);else if(link.connectionState==='connected')txt('#theirName',partner)}
   if(!result.online&&link)disconnect()
   for(const msg of result.messages){
    if(room!==session)return
@@ -463,7 +465,10 @@ async function join(){
  $('#join').disabled=true
  status('Checking invite…')
  try{
-  const session=await api('join')
+  const nickname=$('#nickLabel').hidden?'':$('#nick').value.trim()
+  if(!$('#nickLabel').hidden&&!nickname){status('Before joining');txt('#intro p','Enter the nickname others will see.');$('#nick').focus();return}
+  if(nickname)try{localStorage.setItem('m4b-name',nickname)}catch{}
+  const session=await api('join',nickname?{name:nickname}:{})
   if(v!==mediaVersion)return
   room=session
   partner=(room.role==='host'?room.name:room.hostName)||'Guest'
@@ -487,6 +492,8 @@ async function join(){
   $('#join').disabled=false
  }
 }
+// Rooms started without an account ask the guest for a nickname.
+if(new URLSearchParams(location.search).has('open')){toggle('#nickLabel',true);try{$('#nick').value=localStorage.getItem('m4b-name')||''}catch{}}
 on('#join',join)
 on('#leave',()=>leave('The camera and microphone are off. Rejoin while the meeting is still open.'))
 window.addEventListener('pagehide',()=>leave('Rejoin to restore the call.'))

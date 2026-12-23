@@ -402,3 +402,46 @@ console.log('PASS refunded state, disabled room')
  for(const page of ['meet','live'])assert.match(readFileSync(new URL('../'+page+'/index.html',import.meta.url),'utf8'),/<script src="\/coaching\/transcript\.js" defer><\/script><script src="\/coaching\/(room|group)\.js" defer>/)
  console.log('PASS transcript script loads on call pages')
 }
+{
+ // Start a meeting with no account: the host gives only a display name; guests pick a nickname.
+ const {FREE}=await import('../server/free.mjs')
+ hostMode=true;db.exec('DELETE FROM usage')
+ const start=body=>request('start',body,'')
+ assert.equal((await start({hostName:'',kind:'one'})).status,400)
+ const one=(await start({hostName:'Titus',kind:'one'})).body
+ assert.match(one.host,/^https:\/\/livecall\.meet4biz\.com\/meet\/#[a-f0-9]{64}$/)
+ assert.match(one.guest,/^https:\/\/livecall\.meet4biz\.com\/meet\/\?open#[a-f0-9]{64}$/)
+ const c=get('SELECT * FROM calls WHERE host=?',one.host.split('#')[1])
+ assert.equal(c.status,'confirmed');assert.equal(c.free,1);assert.equal(c.price,0);assert.equal(c.capacity,2);assert.ok(c.owner.startsWith('open:'))
+ assert.ok(!c.owner.includes('198.51.100.48'),'network address is not stored')
+ hostMode=false
+ const h=await ok('room/join',{token:c.host}),g=await ok('room/join',{token:c.guest,name:'Sam\u0007'})
+ assert.equal(g.hostName,'Titus');assert.equal(h.open,true)
+ assert.equal(row(c.id).name,'Sam')
+ assert.equal((await ok('room/poll',{token:c.host,peerId:h.peerId,after:0})).partner,'Sam')
+ assert.equal((await ok('room/poll',{token:c.guest,peerId:g.peerId,after:0})).partner,'Titus')
+ await ok('room/transcribe',{token:c.host,peerId:h.peerId,on:true})
+ await ok('room/caption',{token:c.guest,peerId:g.peerId,text:'Hello'})
+ assert.equal((await ok('room/transcript',{token:c.host,peerId:h.peerId})).lines[0].name,'Sam','host controls work without an account')
+ hostMode=true
+ const grp=(await start({hostName:'Titus',kind:'group'})).body
+ assert.equal(grp.group,true);assert.match(grp.guest,/\/live\/\?open#/)
+ const gc=get('SELECT * FROM calls WHERE host=?',grp.host.split('#')[1])
+ assert.equal(gc.capacity,FREE.groupPeople);assert.equal(gc.end-gc.start,FREE.groupMinutes*60000)
+ for(let i=0;i<9;i++)assert.equal((await start({hostName:'Titus',kind:'group'})).status,200)
+ const capped=await start({hostName:'Titus',kind:'group'})
+ assert.equal(capped.status,409);assert.match(capped.body.error,/10 free group hours/)
+ db.prepare('INSERT INTO usage(month,mb) VALUES(?,?)').run(new Date().toISOString().slice(0,7),FREE.pauseNewGroupsMb)
+ const paused=await request('start',{hostName:'Other',kind:'group'},'',{'cf-connecting-ip':'203.0.113.9'})
+ assert.equal(paused.status,409);assert.match(paused.body.error,/paused/)
+ db.exec('DELETE FROM usage')
+ let n=get("SELECT count(*) n FROM calls WHERE owner=?",c.owner).n
+ while(n++<FREE.openPerDay)assert.equal((await start({hostName:'Titus',kind:'one'})).status,200)
+ const daily=await start({hostName:'Titus',kind:'one'})
+ assert.equal(daily.status,429)
+ assert.equal((await request('start',{hostName:'Titus',kind:'one'},'',{origin:'https://tituspaine.com'})).status,403)
+ hostMode=false
+ const home=readFileSync(new URL('../welcome/index.html',import.meta.url),'utf8')
+ assert.ok(!home.includes('/host/'),'home page has no sign-in link')
+ console.log('PASS meetings without an account: host name only, guest nickname, per-network limits, host controls')
+}

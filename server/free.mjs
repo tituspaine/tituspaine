@@ -8,7 +8,8 @@ export const FREE={
  groupMonthly:600,                     // free group minutes per host account each calendar month (10 hours)
  oneOnOne:[30,60,120,240,480,1440],    // free one-on-one lengths in minutes; 1440 is all day
  pauseNewGroupsMb:600*1024,            // stop creating free group rooms at 600 GB a month
- hardStopMb:700*1024,                  // stop new free joins, and relays for free calls, at 700 GB a month
+ hardStopMb:700*1024,
+ openPerDay:30,                        // meetings one network can start each day without an account                  // stop new free joins, and relays for free calls, at 700 GB a month
  groupMbPerSecond:1200/3600,           // 1.2 GB per person per hour in a group room (HD, rounded up)
  directMbPerSecond:200/3600            // 0.2 GB per person per hour in a one-on-one call (some calls need a relay)
 }
