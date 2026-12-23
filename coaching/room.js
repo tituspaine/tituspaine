@@ -429,7 +429,7 @@ async function poll(session){
   const result=await api('poll',{after})
   if(room!==session)return
   window.M4BTranscript?.state(result.transcribing)
-  if(result.partner&&result.partner!==partner){partner=result.partner;if(!link)status('Waiting for '+partner);else if(link.connectionState==='connected')txt('#theirName',partner)}
+  if(result.partner&&result.partner!==partner){partner=result.partner;if(room.open&&room.role==='host')txt('#meeting','Meeting with '+partner);if(!link)status('Waiting for '+partner);else if(link.connectionState==='connected')txt('#theirName',partner)}
   if(!result.online&&link)disconnect()
   for(const msg of result.messages){
    if(room!==session)return

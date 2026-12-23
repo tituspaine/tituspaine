@@ -119,7 +119,10 @@ async function room(path,body,env){
   // In rooms started without an account, the guest picks their own nickname when joining.
   const nick=typeof body.name==='string'?body.name.replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,50):''
   if(role==='guest'&&nick&&r.owner.startsWith('open:')){await query(env,'UPDATE calls SET name=? WHERE id=?',nick,r.id).run();r.name=nick}
-  return reply({role,peerId,iceServers,title:r.title,start:r.start,end:r.end,name:r.name,hostName:r.hostName,transcribing:!!r.transcribe,open:r.owner.startsWith('open:')})
+  const open=r.owner.startsWith('open:')
+  // In a room started without an account the stored title names the host, so the host sees the guest's name instead.
+  const title=open&&role==='host'?(r.name?'Meeting with '+r.name:'Private meeting'):r.title
+  return reply({role,peerId,iceServers,title,start:r.start,end:r.end,name:r.name,hostName:r.hostName,transcribing:!!r.transcribe,open})
  }
  const peerId=clean(body.peerId,72)
  const current=await get(env,'SELECT * FROM peers WHERE room=? AND role=? AND id=?',r.id,role,peerId)
