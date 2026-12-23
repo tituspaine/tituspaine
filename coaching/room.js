@@ -134,13 +134,22 @@ const txt=(s,t)=>{$(s).textContent=t}
 let room,link,channel,partner,epoch,interval,after=0,loop,mediaVersion=0,started=0
 let video,audio,screen,lastHello=0,noticeTimer,retry=0,joining=false
 let senders={},device={audio:'',video:''}
+// Post-quantum call encryption: always on when both browsers support it. See coaching/e2ee.js.
+const E2E=window.M4BE2EE?.supported?window.M4BE2EE:null
+let keypair=null
+async function useKeys(secret,epochKey,base,isHost){
+ const salt=new TextEncoder().encode(epochKey)
+ const hostKey=await E2E.hkdf(secret,'meet4biz call host to guest',salt),guestKey=await E2E.hkdf(secret,'meet4biz call guest to host',salt)
+ await E2E.useKeys([{id:base,raw:hostKey},{id:base+1,raw:guestKey}],isHost?base:base+1)
+ return isHost?base:base+1
+}
 function notice(message){
  clearTimeout(noticeTimer)
  txt('#notice',message);toggle('#notice',true)
  noticeTimer=setTimeout(()=>toggle('#notice',false),6000)
 }
 function status(value){
- txt('#status',value)
+ txt('#status',value==='Connected'&&link?(link.pq?'Connected · post-quantum encrypted':'Connected · standard encryption'):value)
  $('#status').classList.toggle('live',value==='Connected')
 }
 function buttons(){
@@ -255,12 +264,12 @@ function chat(open){
 }
 on('#chat',()=>chat($('#panel').hidden))
 on('#closeChat',()=>chat(false))
-$('#panel form').onsubmit=e=>{
+$('#panel form').onsubmit=async e=>{
  e.preventDefault()
  const input=$('#panel input'),message=input.value.trim()
  if(!message)return
  try{
-  channel.send(JSON.stringify({message}))
+  channel.send(JSON.stringify(link?.pq?{sealed:await E2E.seal(link.sendId,message)}:{message}))
   chatMessage(message,true);input.value=''
  }catch{notice('The other participant is disconnected.')}
 }
@@ -272,7 +281,8 @@ function bind(dc){
   if(dc!==channel||typeof e.data!=='string'||e.data.length>12000)return
   let data
   try{data=JSON.parse(e.data)}catch{return}
-  if(typeof data?.message==='string')chatMessage(data.message.slice(0,2000),false)
+  if(typeof data?.sealed==='string'&&link?.pq)E2E.open(data.sealed).then(t=>{if(dc===channel)chatMessage(t.slice(0,2000),false)}).catch(()=>{})
+  else if(typeof data?.message==='string'&&!link?.pq)chatMessage(data.message.slice(0,2000),false)
   if(typeof data?.camera==='boolean'){
    toggle('#other',!data.camera)
    txt('#other span','Camera off')
@@ -310,11 +320,12 @@ function renderRemote(){
  $('#remote').play().then(()=>toggle('.play',false)).catch(()=>toggle('.play',true))
 }
 on('.play',renderRemote)
-function connect(key,to){
+function connect(key,to,pq=false){
  disconnect()
  status('Connecting…')
  epoch=key
- const pc=link=new RTCPeerConnection({iceServers:room.iceServers||[]})
+ const pc=link=new RTCPeerConnection({iceServers:room.iceServers||[],...(pq?E2E.config(true):{})})
+ pc.pq=pq
  pc.other=to
  pc.created=Date.now()
  pc.queue=[]
@@ -352,6 +363,7 @@ function tracks(pc,offer){
   const t=offer?pc.addTransceiver(kind,{direction:'sendrecv'}):pc.getTransceivers().find(t=>t.receiver.track.kind===kind)
   t.direction='sendrecv'
   senders[kind]=t.sender
+  if(pc.pq)E2E.protect(t,kind)
  }
  return sync()
 }
@@ -360,21 +372,27 @@ async function receive(s){
  const host=room.role==='host',to=s.from
  if(s.type==='hello'){
   if(host)await signal('hello',{to})
-  else await signal('welcome',{to})
+  else await signal('welcome',{to,...(keypair?{pq:keypair.publicKey}:{})})
   return
  }
  if(!s.to)return
  if(host&&s.type==='welcome'){
   if(link?.other===to&&link.connectionState!=='failed'&&link.connectionState!=='disconnected')return
-  const key=crypto.randomUUID(),pc=connect(key,to)
+  let secure=null
+  if(E2E&&typeof s.pq==='string'&&s.pq.length<4000){try{const r=E2E.encapsulate(s.pq);secure={ct:r.cipherText,secret:r.secret,base:2+2*Math.floor(Math.random()*120)}}catch{}}
+  const key=crypto.randomUUID(),pc=connect(key,to,!!secure)
+  if(secure)pc.sendId=await useKeys(secure.secret,key,secure.base,true)
   await tracks(pc,true)
   await pc.setLocalDescription(await pc.createOffer())
-  if(pc===link)await signal('offer',{to,key,sdp:pc.localDescription})
+  if(pc===link)await signal('offer',{to,key,sdp:pc.localDescription,...(secure?{pqct:secure.ct,pqid:secure.base}:{})})
   pc.flushIce()
   return
  }
  if(!host&&s.type==='offer'&&s.key!==epoch){
-  const pc=connect(s.key,to)
+  let secret=null
+  if(keypair&&typeof s.pqct==='string'&&Number.isInteger(s.pqid)&&s.pqid>=2&&s.pqid<=242&&s.pqid%2===0){try{secret=E2E.decapsulate(s.pqct,keypair.secretKey)}catch{}}
+  const pc=connect(s.key,to,!!secret)
+  if(secret)pc.sendId=await useKeys(secret,s.key,s.pqid,false)
   await pc.setRemoteDescription(s.sdp)
   await tracks(pc,false)
   await pc.setLocalDescription(await pc.createAnswer())
@@ -468,6 +486,7 @@ async function join(){
   const nickname=$('#nickLabel').hidden?'':$('#nick').value.trim()
   if(!$('#nickLabel').hidden&&!nickname){status('Before joining');txt('#intro p','Enter the nickname others will see.');$('#nick').focus();return}
   if(nickname)try{localStorage.setItem('m4b-name',nickname)}catch{}
+  if(E2E&&!keypair)keypair=E2E.keypair()
   const session=await api('join',nickname?{name:nickname}:{})
   if(v!==mediaVersion)return
   room=session
