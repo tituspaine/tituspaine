@@ -65,19 +65,20 @@ $('#guestLink').onclick=e=>e.target.select()
 // Back from Stripe after paying for a room: show its links once the payment is confirmed.
 const paidId=new URLSearchParams(location.search).get('paid')
 async function claim(id,count=0){
- $('nav').hidden=true;error.textContent=count?'':'Checking the payment with Stripe…'
+ $('nav').hidden=true;if(!count){$('#readyText').textContent='Checking the payment with Stripe…';$('#ready').hidden=false;$('.share').hidden=$('#enter').hidden=true}
  const r=await fetch('/api/coach/claim?id='+encodeURIComponent(id),{cache:'no-store'}).then(x=>x.json()).catch(()=>({}))
  if(r.state==='account'){location.replace('/host/?paid='+encodeURIComponent(id));return}
  if(r.state==='paid'){
   history.replaceState(null,'','/');error.textContent=''
   $('#readyText').textContent='Payment received. Your room for up to '+r.capacity+' people is open until '+new Date(r.end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Send this link to your guests.'
+  $('.share').hidden=$('#enter').hidden=false
   $('#guestLink').value=r.guest;$('#enter').href=r.host
   $('#hostKeep').textContent='We also emailed both links to the address you paid with.'
   $('#ready').hidden=false;return
  }
- if(r.state==='review'){error.textContent='The payment went through but needs a manual check. Email contact@tituspaine.com before paying again.';return}
+ if(r.state==='review'){$('#ready').hidden=true;error.textContent='The payment went through but needs a manual check. Email contact@tituspaine.com before paying again.';return}
  if(count<20)setTimeout(()=>claim(id,count+1),3000)
- else error.textContent='The payment hasn’t been confirmed yet. Reload this page in a minute, and don’t pay again.'
+ else{$('#ready').hidden=true;error.textContent='The payment hasn’t been confirmed yet. Reload this page in a minute, and don’t pay again.'}
 }
 if(paidId)claim(paidId)
 })()
