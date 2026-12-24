@@ -19,7 +19,7 @@ function price(){
  const paid=paidPick(),cents=(500+Number($('#size').value)*5)*(Number($('#length').value)/60)
  $('#size').hidden=$('#length').hidden=$('#price').hidden=!paid
  $('#go').textContent=paid?'Pay $'+cents/100+' and start':'Start'
- $('#price').textContent=paid?'$'+cents/100+' for this one room, paid once through Stripe. No account and no subscription. The room opens as soon as the payment goes through.':''
+ $('#price').textContent=paid?'$'+cents/100+' for this one room, tax included, paid once through Stripe. No account and no subscription. The room opens as soon as the payment goes through.':''
 }
 for(const id of ['#kind','#size','#length'])$(id).onchange=price
 price()
@@ -49,8 +49,9 @@ hostForm.onsubmit=async e=>{
   hostForm.hidden=true;$('nav').hidden=true
   $('#readyText').textContent=r.group?'Your group room is ready for up to 25 people for the next hour. Send this link to your guests.':'Your meeting is ready. Send this link to your guest.'
   $('#guestLink').value=r.guest
-  $('#enter').href=r.host
-  $('#hostKeep').textContent='Keep this page open, or bookmark Join as host, to come back in as the host.'
+  // The host opens the room in a new tab so this page, with the guest link, stays open. Group rooms get the host's name filled in.
+  $('#enter').href=r.group?r.host.replace('#','?n='+encodeURIComponent(hostName)+'#'):r.host
+  $('#hostKeep').textContent='Join as host opens the room in a new tab. Keep this page or bookmark Join as host to get back in as the host.'
   $('#ready').hidden=false
  }catch(err){error.textContent=err.message}
  finally{button.disabled=false}
@@ -72,7 +73,9 @@ async function claim(id,count=0){
   history.replaceState(null,'','/');error.textContent=''
   $('#readyText').textContent='Payment received. Your room for up to '+r.capacity+' people is open until '+new Date(r.end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Send this link to your guests.'
   $('.share').hidden=$('#enter').hidden=false
-  $('#guestLink').value=r.guest;$('#enter').href=r.host
+  $('#guestLink').value=r.guest
+  let name='';try{name=localStorage.getItem('m4b-name')||''}catch{}
+  $('#enter').href=name?r.host.replace('#','?n='+encodeURIComponent(name)+'#'):r.host
   $('#hostKeep').textContent='We also emailed both links to the address you paid with.'
   $('#ready').hidden=false;return
  }

@@ -87,3 +87,4 @@ a{color:var(--blue)}
 #alerts button[hidden]{display:none}
 .invoices{display:inline-block;margin:6px 0 2px;padding:10px 14px;border:1px solid currentColor;border-radius:2px;color:inherit;text-decoration:none;font-weight:600}
 .invoices:hover{background:var(--ink);color:var(--paper)}
+.login p a{color:#1d47d3;text-decoration:underline;text-underline-offset:3px}

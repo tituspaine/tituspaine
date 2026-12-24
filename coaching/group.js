@@ -515,7 +515,7 @@ $('door').onsubmit=async e=>{
  }catch(err){set('problem',err.message||'Could not join this room.')}
  finally{$('enter').disabled=false}
 }
-try{$('name').value||=localStorage.getItem('m4b-name')||''}catch{}
+try{$('name').value||=(new URLSearchParams(location.search).get('n')||'').slice(0,50)||localStorage.getItem('m4b-name')||''}catch{}
 if(!token||!window.RTCPeerConnection){
  set('problem',token?'Open the invitation in a browser that supports video calls.':'Open the complete meeting link from the host.')
  $('enter').disabled=true

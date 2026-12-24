@@ -41,7 +41,7 @@ function login(code=false){
  modal.close();sheet.innerHTML='';data=null;current=null;section='Calendar';selected=Date.now();$('#account').innerHTML=''
  node.innerHTML='<section class="login"><div class="kicker">'+(studio?'Titus Paine · Owner access':'Meet4Biz · Private meetings')+'</div><h1>'+
  (code?'Check your inbox':studio?'Coaching studio':'Host a video call')+'</h1><p>'+
- (code?'Enter the sign-in code sent to '+(studio?'the owner’s inbox':escapeHTML(mail))+'.':studio?'Sign in to manage the private calendar, invitations and payments.':'Free one-on-one calls with no time limit, and free group rooms for up to 25 people. Paid rooms hold up to 500 people at $10 per hour per 100. Tax included.')+
+ (code?'Enter the sign-in code sent to '+(studio?'the owner’s inbox':escapeHTML(mail))+'.':studio?'Sign in to manage the private calendar, invitations and payments.':'You don’t need an account to meet: <a href="/">start a meeting on the home page</a>. Sign in here only to schedule meetings ahead of time and send invitations by email. Paid rooms for 100 to 500 people cost $10 to $30 an hour, tax included.')+
  '</p><form id="'+(code?'verify':'code')+'">'+(code?input('Sign-in code','code','','required inputmode="numeric" autocomplete="one-time-code"'):studio?'':input('Host email','email',mail,'required type="email" autocomplete="email"'))+
  '<button class="primary">'+(code?'Sign in':'Email a sign-in code')+'</button>'+(code?button('reset','Back to sign-in'):'')+'</form></section>'
  if(code)$('[name=code]').focus()
