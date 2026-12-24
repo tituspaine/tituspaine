@@ -13,7 +13,7 @@ input{background:#151311;min-width:0}button{cursor:pointer;font-weight:580;trans
 button.hot{background:var(--accent);color:#2b1b12;border-color:transparent}button.hot:hover{background:#ffbe93}
 #foyer{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}#door{width:min(100%,450px);margin:auto}
 .brand{font-size:13px;letter-spacing:.19em;text-transform:uppercase;display:flex;align-items:center;gap:10px;font-weight:700;color:var(--accent)}.brand:before{content:'';width:19px;height:19px;display:block;border:1px solid currentColor;border-radius:100% 10% 100% 10%;transform:rotate(-20deg);box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 5px currentColor}
-h1{font:400 clamp(44px,8vw,67px)/1 Reader,serif;margin:46px 0 14px;letter-spacing:-.04em}#door p{color:var(--dim);max-width:39ch}#door label{display:block;margin-top:28px;font-size:15px}#door input,#door button{display:block;width:100%;padding:15px 16px;margin:8px 0 15px}#door #problem{color:#ffc9b5}
+h1{font:400 clamp(44px,8vw,67px)/1 Reader,serif;margin:46px 0 14px;letter-spacing:-.04em}#door p{color:var(--dim);max-width:39ch}#door label{display:block;margin-top:28px;font-size:15px}#door input,#door button{display:block;width:100%;padding:15px 16px;margin:8px 0 15px}#door #problem{color:#ffc9b5}#door .home{color:var(--dim);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 #room{display:flex;flex-direction:column;gap:14px;height:100vh;height:100dvh;padding:12px clamp(14px,2vw,32px) max(14px,env(safe-area-inset-bottom))}
 header,nav,.bar,.member,.tabs,#compose{display:flex;align-items:center;gap:10px}
 header{gap:18px;min-height:46px}header .brand{padding-right:18px;border-right:1px solid var(--line)}header h2{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px;font-weight:550}
@@ -51,6 +51,7 @@ document.body.innerHTML=`
  <p>Everyone in the room can see this name. The microphone and camera stay off until enabled.</p>
  <label>Your name<input id="name" required autocomplete="nickname" maxlength="50" placeholder="The name others will see"></label>
  <button class="hot" id="enter">Join meeting</button><p id="problem" role="alert"></p>
+ <a class="home" href="/">Back to Meet4Biz</a>
 </form></section>
 <section hidden id="room">
  <header><div class="brand">Meet4Biz</div><h2 id="title"></h2><span id="clock"></span></header>

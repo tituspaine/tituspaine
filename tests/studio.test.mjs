@@ -275,6 +275,10 @@ console.log('PASS refunded state, disabled room')
  r=await page('https://livecall.meet4biz.com/');assert.equal(r.status,302);assert.equal(r.headers.get('location'),'https://meet4biz.com/')
  r=await page('https://meet4biz.com/nothing-here');assert.equal(r.status,302);assert.equal(r.headers.get('location'),'https://meet4biz.com/')
  assert.ok(!(r.headers.get('location')||'').includes('tituspaine.com'))
+ r=await page('https://meet4biz.com/privacy/');assert.equal(r.status,200);assert.equal(asked.at(-1),'/meet4biz-privacy/')
+ r=await page('https://meet4biz.com/coaching/m4b.svg');assert.equal(r.status,200)
+ for(const f of ['welcome','meet','live','check','host','meet4biz-privacy'])assert.ok(readFileSync(new URL('../'+f+'/index.html',import.meta.url),'utf8').includes('/coaching/m4b.svg'),f+' uses the Meet4Biz icon')
+ assert.ok(readFileSync(new URL('../welcome/index.html',import.meta.url),'utf8').includes('href="/privacy/"'),'home links to privacy')
  console.log('PASS Meet4Biz pages on meet4biz.com')
 }
 {

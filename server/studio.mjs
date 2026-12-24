@@ -27,7 +27,7 @@ const list=async(env,...args)=>(await query(env,...args).all()).results
 async function invite(env,row){
  const link='https://livecall.meet4biz.com'+(row.capacity>2?'/live/#':'/meet/#')+row.guest
  await mail(env,row.email,'Your private video meeting · '+row.title,
-  [row.hostName+' has invited you to a video call.',row.title,when(row.start),((row.end-row.start)/minute)+' minutes','','Join privately',link,'','The room opens 15 minutes early. Keep this link private. A camera and microphone can be enabled in the browser.'].join('\n'))
+  [row.hostName+' has invited you to a video call.',row.title,when(row.start),((row.end-row.start)/minute)+' minutes','','Join privately',link,'','The room opens 15 minutes early. Keep this link private. A camera and microphone can be enabled in the browser.'].join('\n'),row.owner===env.OWNER?undefined:'Meet4Biz')
  await query(env,'UPDATE calls SET invited=? WHERE id=? AND guest=?',Date.now(),row.id,row.guest).run()
 }
 async function verifyStripe(req,env){
@@ -88,7 +88,7 @@ async function verifyStripe(req,env){
    if(!isHost)await notifyOwner(env,'Session booked and paid',(c.name||c.email)+' · '+when(c.start))
    // A room bought without an account: the payer gets the host and guest links by email, in case they close the page.
    if(c.owner.startsWith('pay:'))await mail(env,payer,'Your Meet4Biz room is ready','Your room for up to '+c.capacity+' people is paid and open now for '+Math.round((c.end-c.start)/minute)+' minutes.\n\nJoin as host (keep this link private):\n'+roomLink(c,'host')+'\n\nGuest link to share:\n'+roomLink(c,'guest'),'Meet4Biz').catch(()=>{})
-   else await mail(env,c.owner,'Payment received · '+c.title,when(c.start)+'\nManage the session and invitations at '+(isHost?'https://meet4biz.com/host/':origin+'/studio/')).catch(()=>{})
+   else await mail(env,c.owner,'Payment received · '+c.title,when(c.start)+'\nManage the session and invitations at '+(isHost?'https://meet4biz.com/host/':origin+'/studio/'),isHost?'Meet4Biz':undefined).catch(()=>{})
   }else{await notifyOwner(env,'Payment needs review','A payment did not match an open time. Check the studio before confirming or refunding.');await mail(env,env.OWNER,'Coaching payment needs review','A payment did not match an active slot. Review '+s.id+' in Stripe and '+origin+'/studio/ before confirming or refunding.').catch(()=>{})}
  }
  return reply({received:true})
@@ -275,7 +275,7 @@ async function handle(req,env){
   if(path==='code'){
    const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%100000000).padStart(8,'0')
    const row=await get(env,'INSERT INTO codes(email,proof,issued) VALUES(?,?,?) ON CONFLICT(email) DO UPDATE SET proof=excluded.proof,issued=excluded.issued,attempts=0 WHERE codes.issued<? RETURNING email',email,await hash(email+code),now,now-60000)
-   if(row)try{await mail(env,email,(studio?'Titus Paine Studio':'Meet4Biz')+' sign-in code','Your sign-in code is '+code+'. It expires in ten minutes. Never share this code. If you did not request it, ignore this email.')}catch{await query(env,'DELETE FROM codes WHERE email=? AND issued=?',email,now).run();check(false,'Sign-in email could not be sent. Please retry.',503)}
+   if(row)try{await mail(env,email,(studio?'Titus Paine Studio':'Meet4Biz')+' sign-in code','Your sign-in code is '+code+'. It expires in ten minutes. Never share this code. If you did not request it, ignore this email.',studio?undefined:'Meet4Biz')}catch{await query(env,'DELETE FROM codes WHERE email=? AND issued=?',email,now).run();check(false,'Sign-in email could not be sent. Please retry.',503)}
    return reply({ok:true})
   }
   const code=clean(b.code,16)
@@ -435,9 +435,9 @@ async function page(u,env,req){
  const p=u.pathname
  if(u.origin===origin&&p.startsWith('/host'))return Response.redirect(home+'/host/'+u.search,302)
  if(u.origin===live&&p==='/')return Response.redirect(home+'/',302)
- const assets=['/coaching/text.woff2','/coaching/display.woff2','/coaching/italic.woff2','/coaching/studio.js','/coaching/studio.css','/coaching/welcome.js','/coaching/group.js','/coaching/room.js','/coaching/transcript.js','/coaching/pq.js','/coaching/e2ee.js','/coaching/e2ee-worker.js','/coaching/check.js','/coaching/mark.svg']
+ const assets=['/coaching/text.woff2','/coaching/display.woff2','/coaching/italic.woff2','/coaching/studio.js','/coaching/studio.css','/coaching/welcome.js','/coaching/group.js','/coaching/room.js','/coaching/transcript.js','/coaching/pq.js','/coaching/e2ee.js','/coaching/e2ee-worker.js','/coaching/check.js','/coaching/mark.svg','/coaching/m4b.svg']
  const room=u.origin===live&&['/live/','/meet/'].includes(p)
- const target=assets.includes(p)||room?p:p==='/check/'?'/check/':u.origin===home&&p==='/'?'/welcome/':u.origin===home&&['/host/','/host','/signin','/signup'].includes(p)?'/host/':null
+ const target=assets.includes(p)||room?p:p==='/check/'?'/check/':u.origin===home&&['/privacy/','/privacy'].includes(p)?'/meet4biz-privacy/':u.origin===home&&p==='/'?'/welcome/':u.origin===home&&['/host/','/host','/signin','/signup'].includes(p)?'/host/':null
  if(!target)return Response.redirect(home+'/',302)
  const source=await env.WEB.fetch(new Request(origin+target,{method:req.method}))
  const headers=new Headers(source.headers)
