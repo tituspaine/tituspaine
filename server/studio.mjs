@@ -437,7 +437,7 @@ async function page(u,env,req){
  if(u.origin===live&&p==='/')return Response.redirect(home+'/',302)
  const assets=['/coaching/text.woff2','/coaching/display.woff2','/coaching/italic.woff2','/coaching/studio.js','/coaching/studio.css','/coaching/welcome.js','/coaching/group.js','/coaching/room.js','/coaching/transcript.js','/coaching/pq.js','/coaching/e2ee.js','/coaching/e2ee-worker.js','/coaching/check.js','/coaching/mark.svg','/coaching/m4b.svg']
  const room=u.origin===live&&['/live/','/meet/'].includes(p)
- const target=assets.includes(p)||room?p:p==='/check/'?'/check/':u.origin===home&&['/privacy/','/privacy'].includes(p)?'/meet4biz-privacy/':u.origin===home&&p==='/'?'/welcome/':u.origin===home&&['/host/','/host','/signin','/signup'].includes(p)?'/host/':null
+ const target=assets.includes(p)||room?p:p==='/check/'?'/check/':u.origin===home&&['/privacy/','/privacy'].includes(p)?'/meet4biz-privacy/':u.origin===home&&['/terms/','/terms'].includes(p)?'/meet4biz-terms/':u.origin===home&&p==='/'?'/welcome/':u.origin===home&&['/host/','/host','/signin','/signup'].includes(p)?'/host/':null
  if(!target)return Response.redirect(home+'/',302)
  const source=await env.WEB.fetch(new Request(origin+target,{method:req.method}))
  const headers=new Headers(source.headers)
