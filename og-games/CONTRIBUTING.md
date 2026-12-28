@@ -1,5 +1,30 @@
 # Publish a game or contribute an improvement
 
+## Contribute to the platform
+
+Everyone can play, view the source, offer ideas, report bugs, publish a game and improve other games. To submit changes to the storefront, accounts, connections, Studio, publishing tools or hosting service, meet both milestones.
+
+- Get meaningful improvements merged into **five different games** in the catalog. Several changes to one game count once. Gameplay, accessibility, controls, level design and verified bug fixes can all qualify. Describe the before and after. Formatting churn and credit-only changes do not count.
+- Publish **one playable game of your own** in OG Games. It must have a real game loop, an objective, a playable outcome and a retry path. A reviewer must play it and verify the public source, license and your creator role. It counts separately from the five games you improved.
+
+[Check credits or request a review](https://oggames.orendrix.com/#platform) using the GitHub account that authored your work. Provide the listing, public repository, play URL and merged pull requests. Once approved, fork this platform and open a focused pull request. Explain the player or creator impact, include before and after evidence and run `node --test test-*.mjs`. Maintainers review and release changes. Eligibility never grants write, deployment or account access.
+
+### Maintainer review
+
+Use the contributor’s public GitHub numeric ID from their pull requests. Review the diff, confirm the game is still listed, test the relevant build and verify creator status against the repository and public credits. Credit collaborators separately with permission. Add one entry per accepted contribution to [the public record](studio/credits.json) in a maintainer change. Only include publicly attributed data. No tokens, email addresses or player account details.
+
+```json
+[
+  {"githubId":123,"login":"example","game":"sky","type":"improvement","source":"https://github.com/example/sky","pull":12,"merged":true,"reviewed":true},
+  {"githubId":123,"login":"example","game":"river","type":"publication","source":"https://github.com/example/river","play":"https://example.org/river/","creator":true,"playtested":true,"reviewed":true}
+]
+```
+
+Keep the source and play URL identical to the reviewed entry. Update or revoke stale records if a game changes owners, stops working or disappears. Rebuild the public assets on credit updates. A handle lookup shows progress only. The review uses GitHub's numeric author ID, accepted records on the trusted branch and GitHub's response for each merged pull request. Run `node check-platform.mjs NUMBER` from the trusted default branch. A failed or missing check blocks approval. Never execute submitted code with credentials.
+
+Only the platform owner maintains the eligibility rules, workflows and credit records. The owner can operate the service without contributor credits. Changes confined to community.json or the starter game remain open for review. Check every file on catalog submissions. Mixed changes are platform contributions. All direct pushes and releases remain maintainer operations.
+
+
 ## Start a new OG Games title
 
 Every new first-party game gets its own public repository when development begins. The store holds the listing. A patch, level or feature belongs in the existing game's repository.

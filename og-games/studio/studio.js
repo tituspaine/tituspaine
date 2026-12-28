@@ -24,15 +24,43 @@ const games=new Map([
   ["velvet-break","Velvet Break"],
   ["snowline","Snowline"],
   ["pressroom","Pressroom"],
-  ["clean-sheet","Clean Sheet"]
+  ["clean-sheet","Clean Sheet"],
+  ["lunar-cradle", "Lunar Cradle"],
+  ["windlass", "Windlass"],
+  ["parcel-parade", "Parcel Parade"],
+  ["mossbound", "Mossbound"],
+  ["lantern-fox", "Lantern Fox"],
+  ["arc-court", "Arc Court"],
+  ["wordloom", "Wordloom"],
+  ["ember-court", "Ember Court"],
+  ["rail-sentinel", "Rail Sentinel"],
+  ["moss-links", "Moss Links"],
+  ["firefly-waltz", "Firefly Waltz"],
+  ["night-wires", "Night Wires"],
+  ["saltwing", "Saltwing"],
+  ["icehouse", "Icehouse"],
+  ["coral-market", "Coral Market"],
+  ["reef-relief", "Reef Relief"],
+  ["copper-current", "Copper Current"],
+  ["moonwell", "Moonwell"],
+  ["bastion-bell", "Bastion Bell"],
+  ["dusk-crossing", "Dusk Crossing"],
+  ["sable-sprint", "Sable Sprint"],
+  ["northern-glass", "Northern Glass"],
+  ["tin-scout", "Tin Scout"],
+  ["patchwork-port", "Patchwork Port"],
+  ["candlewatch", "Candlewatch"],
+  ["slipvault", "Slipvault"],
+  ["atlas-bloom", "Atlas Bloom"],
+  ["brassbound", "Brassbound"]
 ]);
 function gitBundle(repo){
- const match=String(repo).match(/^tituspaine\/og-(wildroot|relic|twin-tides|cinderline|orbit-salvage|honeyfield|switchyard|glassworks|harbor-kitchen|summit-siege|deep-drill|cloudcap|inkbound|fairwind|velvet-break|snowline|pressroom|clean-sheet)$/);
+ const match=String(repo).match(/^tituspaine\/og-(wildroot|relic|twin-tides|cinderline|orbit-salvage|honeyfield|switchyard|glassworks|harbor-kitchen|summit-siege|deep-drill|cloudcap|inkbound|fairwind|velvet-break|snowline|pressroom|clean-sheet|lunar-cradle|windlass|parcel-parade|mossbound|lantern-fox|arc-court|wordloom|ember-court|rail-sentinel|moss-links|firefly-waltz|night-wires|saltwing|icehouse|coral-market|reef-relief|copper-current|moonwell|bastion-bell|dusk-crossing|sable-sprint|northern-glass|tin-scout|patchwork-port|candlewatch|slipvault|atlas-bloom|brassbound)$/);
  return match?match[1]:'';
 }
 function sourceURL(repo){
  const slug=gitBundle(repo);
- return slug&&!["cinderline","glassworks","harbor-kitchen","honeyfield","orbit-salvage","relic","summit-siege","switchyard","twin-tides","wildroot"].includes(slug)?'https://og-'+slug+'.tituspainework.workers.dev/source/':'https://github.com/'+repo;
+ return slug&&!["twin-tides", "cinderline", "orbit-salvage", "honeyfield", "switchyard", "glassworks", "harbor-kitchen", "summit-siege", "freefall", "driftwing", "flux", "tidebreak", "coil-garden", "afterimage", "ricochet", "rush-hour", "wildroot", "last-light", "relic", "undertow"].includes(slug)?'https://og-'+slug+'.tituspainework.workers.dev/source/':'https://github.com/'+repo;
 }
 const memory=new Map();
 const uid=()=>crypto.randomUUID();
@@ -290,7 +318,7 @@ $('fetchRepo').onsubmit=e=>{
 // Only display published OG games. The allowlist, never catalog data, builds the import URL.
 async function templates(){
   try{
-    const response=await fetch('/community.json?release=7f03dd5b97b33551',{signal:AbortSignal.timeout(6500)});
+    const response=await fetch('/community.json?release=98f4bf018b5c0b03',{signal:AbortSignal.timeout(6500)});
     if(!response.ok)return;
     const rows=await response.json();
     if(!Array.isArray(rows))return;

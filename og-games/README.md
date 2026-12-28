@@ -18,6 +18,34 @@ Each game runs on its own origin. Open it in a browser to play, then use Add to 
 
 | Game | Source | Creator Studio |
 |---|---|---|
+| [Lunar Cradle](https://og-lunar-cradle.tituspainework.workers.dev/) | [Git and ZIP](https://og-lunar-cradle.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/lunar-cradle) |
+| [Windlass](https://og-windlass.tituspainework.workers.dev/) | [Git and ZIP](https://og-windlass.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/windlass) |
+| [Parcel Parade](https://og-parcel-parade.tituspainework.workers.dev/) | [Git and ZIP](https://og-parcel-parade.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/parcel-parade) |
+| [Mossbound](https://og-mossbound.tituspainework.workers.dev/) | [Git and ZIP](https://og-mossbound.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/mossbound) |
+| [Lantern Fox](https://og-lantern-fox.tituspainework.workers.dev/) | [Git and ZIP](https://og-lantern-fox.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/lantern-fox) |
+| [Arc Court](https://og-arc-court.tituspainework.workers.dev/) | [Git and ZIP](https://og-arc-court.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/arc-court) |
+| [Wordloom](https://og-wordloom.tituspainework.workers.dev/) | [Git and ZIP](https://og-wordloom.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/wordloom) |
+| [Ember Court](https://og-ember-court.tituspainework.workers.dev/) | [Git and ZIP](https://og-ember-court.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/ember-court) |
+| [Rail Sentinel](https://og-rail-sentinel.tituspainework.workers.dev/) | [Git and ZIP](https://og-rail-sentinel.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/rail-sentinel) |
+| [Moss Links](https://og-moss-links.tituspainework.workers.dev/) | [Git and ZIP](https://og-moss-links.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/moss-links) |
+| [Firefly Waltz](https://og-firefly-waltz.tituspainework.workers.dev/) | [Git and ZIP](https://og-firefly-waltz.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/firefly-waltz) |
+| [Night Wires](https://og-night-wires.tituspainework.workers.dev/) | [Git and ZIP](https://og-night-wires.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/night-wires) |
+| [Saltwing](https://og-saltwing.tituspainework.workers.dev/) | [Git and ZIP](https://og-saltwing.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/saltwing) |
+| [Icehouse](https://og-icehouse.tituspainework.workers.dev/) | [Git and ZIP](https://og-icehouse.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/icehouse) |
+| [Coral Market](https://og-coral-market.tituspainework.workers.dev/) | [Git and ZIP](https://og-coral-market.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/coral-market) |
+| [Reef Relief](https://og-reef-relief.tituspainework.workers.dev/) | [Git and ZIP](https://og-reef-relief.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/reef-relief) |
+| [Copper Current](https://og-copper-current.tituspainework.workers.dev/) | [Git and ZIP](https://og-copper-current.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/copper-current) |
+| [Moonwell](https://og-moonwell.tituspainework.workers.dev/) | [Git and ZIP](https://og-moonwell.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/moonwell) |
+| [Bastion Bell](https://og-bastion-bell.tituspainework.workers.dev/) | [Git and ZIP](https://og-bastion-bell.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/bastion-bell) |
+| [Dusk Crossing](https://og-dusk-crossing.tituspainework.workers.dev/) | [Git and ZIP](https://og-dusk-crossing.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/dusk-crossing) |
+| [Sable Sprint](https://og-sable-sprint.tituspainework.workers.dev/) | [Git and ZIP](https://og-sable-sprint.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/sable-sprint) |
+| [Northern Glass](https://og-northern-glass.tituspainework.workers.dev/) | [Git and ZIP](https://og-northern-glass.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/northern-glass) |
+| [Tin Scout](https://og-tin-scout.tituspainework.workers.dev/) | [Git and ZIP](https://og-tin-scout.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/tin-scout) |
+| [Patchwork Port](https://og-patchwork-port.tituspainework.workers.dev/) | [Git and ZIP](https://og-patchwork-port.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/patchwork-port) |
+| [Candlewatch](https://og-candlewatch.tituspainework.workers.dev/) | [Git and ZIP](https://og-candlewatch.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/candlewatch) |
+| [Slipvault](https://og-slipvault.tituspainework.workers.dev/) | [Git and ZIP](https://og-slipvault.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/slipvault) |
+| [Atlas Bloom](https://og-atlas-bloom.tituspainework.workers.dev/) | [Git and ZIP](https://og-atlas-bloom.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/atlas-bloom) |
+| [Brassbound](https://og-brassbound.tituspainework.workers.dev/) | [Git and ZIP](https://og-brassbound.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/brassbound) |
 | [Twin Tides](https://og-twin-tides.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-twin-tides) | [Remix](https://oggames.orendrix.com/studio/#remix/twin-tides) |
 | [Cinderline](https://og-cinderline.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-cinderline) | [Remix](https://oggames.orendrix.com/studio/#remix/cinderline) |
 | [Orbit Salvage](https://og-orbit-salvage.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-orbit-salvage) | [Remix](https://oggames.orendrix.com/studio/#remix/orbit-salvage) |
@@ -34,6 +62,18 @@ Each game runs on its own origin. Open it in a browser to play, then use Add to 
 | [Snowline](https://og-snowline.tituspainework.workers.dev/) | [Git and ZIP](https://og-snowline.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/snowline) |
 | [Pressroom](https://og-pressroom.tituspainework.workers.dev/) | [Git and ZIP](https://og-pressroom.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/pressroom) |
 | [Clean Sheet](https://og-clean-sheet.tituspainework.workers.dev/) | [Git and ZIP](https://og-clean-sheet.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/clean-sheet) |
+| [Freefall](https://og-freefall.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-freefall) | [Remix](https://oggames.orendrix.com/studio/#remix/freefall) |
+| [Driftwing](https://og-driftwing.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-driftwing) | [Remix](https://oggames.orendrix.com/studio/#remix/driftwing) |
+| [Flux](https://og-flux.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-flux) | [Remix](https://oggames.orendrix.com/studio/#remix/flux) |
+| [Tidebreak](https://og-tidebreak.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-tidebreak) | [Remix](https://oggames.orendrix.com/studio/#remix/tidebreak) |
+| [Coil Garden](https://og-coil-garden.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-coil-garden) | [Remix](https://oggames.orendrix.com/studio/#remix/coil-garden) |
+| [Afterimage](https://og-afterimage.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-afterimage) | [Remix](https://oggames.orendrix.com/studio/#remix/afterimage) |
+| [Ricochet](https://og-ricochet.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-ricochet) | [Remix](https://oggames.orendrix.com/studio/#remix/ricochet) |
+| [Rush Hour](https://og-rush-hour.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-rush-hour) | [Remix](https://oggames.orendrix.com/studio/#remix/rush-hour) |
+| [Wildroot](https://og-wildroot.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-wildroot) | [Remix](https://oggames.orendrix.com/studio/#remix/wildroot) |
+| [Last Light](https://og-last-light.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-last-light) | [Remix](https://oggames.orendrix.com/studio/#remix/last-light) |
+| [Relic](https://og-relic.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-relic) | [Remix](https://oggames.orendrix.com/studio/#remix/relic) |
+| [Undertow](https://og-undertow.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-undertow) | [Remix](https://oggames.orendrix.com/studio/#remix/undertow) |
 
 ## Permanent collections
 
@@ -46,11 +86,16 @@ Each release has a permanent collection link alongside its own `#game/<id>` link
 
 ## Build with us
 
+The platform includes the storefront, installable web app, account service, tool connection screens, local editor, GitHub publishing flow, catalog validation and deployment code. The linked Orendrix authentication and provider services are separate systems.
+
+[Check contributor credits](https://oggames.orendrix.com/#platform). Anyone can submit or improve games. For platform changes, get accepted improvements in five other games and publish one playable title of your own. [See eligibility and review](CONTRIBUTING.md#contribute-to-the-platform).
+
+
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for review and credit requirements. The store loads accepted listings from [community.json](community.json) using the Worker. The original three games are bundled so a catalog outage cannot remove them. Only maintainers approve additions. Guest saves and studio drafts stay in browser storage. A private player profile syncs bookmarks. Orendrix handles project connections separately. Creator Studio can push a single HTML file to a new review branch using a short-lived fine-grained token restricted to a chosen repository. The default branch is untouched. This optional path contacts api.github.com directly from the browser. The token is cleared on push or dialog close. Use the GitHub site for token-free uploads and multi-file projects.
 
 ## Run locally
 
-From this folder, run `python3 -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000. The static preview supports play, local bookmarks and editing. Run `node --test test-player.mjs test-store.mjs` with Node 24 to test the backend and listing rules. Profile operations require a Worker with a D1 binding. The production handler restricts requests to the live origin.
+From this folder, run `python3 -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000. The static preview supports play, local bookmarks and editing. Run `node --test test-*.mjs` with Node 24 to test the backend and listing rules. Profile operations require a Worker with a D1 binding. The production handler restricts requests to the live origin.
 
 ## Operations
 

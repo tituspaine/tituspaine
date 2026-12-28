@@ -1,3 +1,4 @@
+import {progress} from './studio/eligibility.js';
 import {icon} from './icons.js';
 import {standalone,approved,validate,licenses,collections,isCollection,matching} from './listing.js';
 const $=s=>document.querySelector(s);
@@ -8,7 +9,7 @@ const builtins=[
  {id:'biker-lite',title:'Biker Lite',genre:'Racing',players:'Multiplayer',art:'biker',tile:'ride',desc:'Cut off rivals with your light trail. Race solo or battle friends in a neon arena.',play:'https://bikerlite.com/',source:'https://github.com/tituspaine/LiteBike',credits:'https://bikerlite.com/licenses.txt',collaborators:'Three.js, Space Grotesk and Oxanium',controls:'Turn your phone sideways. Hold the steering side to boost through a turn. On a keyboard, steer with A and D, brake with S and boost with Shift.',tags:'arena bikes racing relay team bots action solo arcade space war'},
  {id:'cow-mobile',title:'COW Mobile',genre:'Shooter',players:'Multiplayer',art:'cow',desc:'Capture the waterfront sector by sector. Join a team or practice against bots. Ages 18+.',play:'https://cow-mobile.tituspainework.workers.dev/',source:'https://github.com/tituspaine/COW',credits:'https://github.com/tituspaine/COW/blob/main/third-party/ASSETS.md',collaborators:'Poly Haven artists Amal Kumar, Benny Weimer, GurJas Studios and Charlotte Baglioni. Three.js and Barlow Condensed',controls:'Use landscape mode in a WebGL 2 browser. Pick a callsign and choose a match. Offline practice is available after the first download.',mature:true,tags:'fps tactical action team bots solo practice offline alpha'},
  {id:'star-skipper',title:'Star Skipper',genre:'Arcade',players:'Single player',art:'star',desc:'Slip between asteroids and scoop up stars. Fly close to the rocks for a score bonus.',play:'/star-skipper/',source:base+'/star-skipper',creator:'OG Games',credits:base+'/LICENSE',controls:'Drag left or right to steer. On desktop, use the arrow keys or A and D. Press P to pause and Space to restart.',tags:'space pixel remix endless survival retro solo starter'}].map(g=>({creator:'Titus Paine',license:'Apache-2.0',collection:'originals',...g,hero:'/assets/'+g.art+'.webp',image:'/assets/'+(g.tile||g.art)+'.webp'}));
-const freshGames=new Set(["twin-tides","cinderline","orbit-salvage","honeyfield","switchyard","glassworks","harbor-kitchen","summit-siege","deep-drill","cloudcap","inkbound","fairwind","velvet-break","snowline","pressroom","clean-sheet"]);
+const freshGames=new Set(["lunar-cradle", "windlass", "parcel-parade", "mossbound", "lantern-fox", "arc-court", "wordloom", "ember-court", "rail-sentinel", "moss-links", "firefly-waltz", "night-wires", "saltwing", "icehouse", "coral-market", "reef-relief", "copper-current", "moonwell", "bastion-bell", "dusk-crossing", "sable-sprint", "northern-glass", "tin-scout", "patchwork-port", "candlewatch", "slipvault", "atlas-bloom", "brassbound"]);
 const featured=[...builtins];
 let recent=[];
 try{recent=JSON.parse(readRecent()).filter(x=>typeof x==='string').slice(0,6)}catch{}
@@ -63,7 +64,7 @@ function feature(i){
  $('#ribbon').innerHTML='<i></i>'+(freshGames.has(g.id)?'New release':g.mature?'Featured game · 18+':'Featured game');
  $('#feature').dataset.slide=slide;$('#featureArt').src=g.hero;
  $('#headline').innerHTML=g.id==='freefall'?'Free<span>fall</span>':slide?esc(g.title.split(' ')[0])+' <span>'+esc(g.title.split(' ')[1]||'')+'</span>':'<img src="/assets/biker.svg" alt="Biker Lite">';
- $('#hook').textContent=g.id==='twin-tides'?'One swipe moves two fish. Bring them home together across 24 reefs.':g.id==='freefall'?'Carry medicine across a rain-soaked skyline. Three clinics are waiting.':g.desc;$('#launch').href=g.play;$('#source').href=g.source;
+ $('#hook').textContent=g.id==='twin-tides'?'One swipe moves two fish. Bring them home together across 48 reefs.':g.id==='freefall'?'Carry medicine across a rain-soaked skyline. Three clinics are waiting.':g.desc;$('#launch').href=g.play;$('#source').href=g.source;
  $('#source').setAttribute('aria-label',g.title+' on GitHub');saveState($('#heroSave'),g);
  document.querySelectorAll('#dots button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===slide)));
 }
@@ -222,9 +223,11 @@ function creator(scroll=true){
  <p>Start with a working game or bring your own HTML. Edit and play in your browser, free and without an account.</p>
  <div class="actions"><a href="/studio/" class="btn primary">${icon('code')}Open Studio</a><a href="#submit" class="btn glass">Submit a game</a></div></div>
  <div class="introArt" aria-hidden="true"><div class="designStack">${['tidebreak','driftwing','coil-garden'].map(k=>'<img alt="" src="/assets/cover-'+k+'.webp">').join('')}</div></div></div>
+ <div class="buildPlatform">${icon('fork')}<div><h2>Build OG Games with us</h2><p>Improve five games and publish one of your own to contribute to the platform.</p></div><a class="btn" href="#platform">Check credits ${icon('right')}</a></div>
  <div class="sectionHead"><div><h2>Pick a game to remix</h2><p>You’ll get your own local copy. The public game stays intact.</p></div>
  <label class="hubSearch">${icon('search')}<input type="search" autocomplete="off" placeholder="Find a starter" aria-label="Find a starter" id="templateQuery"></label></div>
  <div class="templates">${examples.map(g=>`<a href="/studio/#remix/${g.id}"><img src="${esc(g.image)}" alt="" loading="lazy"><span>${esc(g.title)}<small>${g.id==='star-skipper'?'No-code controls':esc(g.genre)+' · HTML'}</small></span>${icon('right')}</a>`).join('')}</div>
+ <button class="btn" id="moreTemplates">Show more starters</button>
  <p id="none" hidden>No matching starter. <a href="/studio/">Open Studio</a> to import HTML.</p>
  <div class="hubFoot">
  <div><h2>Connect your tools</h2><p>${anchor(og+'auth/build/create','Create an Orendrix account')} or ${anchor(og+'auth/build/signin','sign in')} to connect your own services.</p>
@@ -239,13 +242,53 @@ function creator(scroll=true){
  </div>`;
  function anchor(u,t){return '<a href="'+u+'" '+external+'>'+t+'</a>'}
  const filter=$('#templateQuery');
- filter.oninput=()=>{
+ let limit=9;
+ filter.oninput=()=>{limit=9;draw()};
+ $('#moreTemplates').onclick=()=>{limit+=18;draw()};
+ draw();
+ function draw(){
   let count=0;
   hub.querySelectorAll('.templates a').forEach(a=>{
-   a.hidden=!a.textContent.toLowerCase().includes(filter.value.trim().toLowerCase());
-   if(!a.hidden)count++;
+   const hit=a.textContent.toLowerCase().includes(filter.value.trim().toLowerCase());
+   a.hidden=!hit||count>=limit;
+   if(hit)count++;
   });
   $('#none').hidden=count>0;
+  $('#moreTemplates').hidden=count<=limit;
+  $('#moreTemplates').textContent='More starters · '+Math.max(0,count-limit)+' left';
+ };
+}
+
+function platform(){
+ show(title('Contribute to OG Games','Build the platform','Everyone can play, publish and improve games. To work on the store, player tools or Studio, earn both credits below.')+`
+ <div class="qualify">
+ <a href="#remix"><b>05</b><span>Games improved<small>Get a meaningful change accepted in five different games by other creators.</small></span>${icon('right')}</a>
+ <a href="#submit"><b>01</b><span>Your own game<small>Publish a free, playable game in the library. A reviewer tests it and confirms your creator credit.</small></span>${icon('right')}</a></div>
+ <form id="lookup"><label for="handle">Check public credits</label><div class="handle"><input required type="text" id="handle" placeholder="GitHub username" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false"><button class="btn primary">Check</button></div></form>
+ <div id="record" role="status" aria-live="polite"></div>
+ <p class="fine">This lookup stays on your device. GitHub identifies the author on each pull request. Maintainers review all changes before release.</p>
+ ${row(repo+'/issues/new?title='+encodeURIComponent('[OG Games] Review my game credits')+'&body='+encodeURIComponent('My game on OG Games and its source link\n\nMy accepted improvements (one game link and merged pull request per line)\n\nWhat changed and how I tested it\n'), 'people','Request credit review','Share public proof of your work on GitHub.')}
+ ${row(repo,'github','Explore platform source','Store, Creator Studio and player services')}
+ ${row(base+'/CONTRIBUTING.md','code','How to contribute')}`);
+ const form=$('#lookup'),out=$('#record');
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const handle=$('#handle').value.trim().replace(/^@/,'').toLowerCase();
+  if(!/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/.test(handle)){out.textContent='Enter a GitHub username without the URL.';return}
+  out.textContent='Checking reviewed credits…';
+  try{
+   const response=await fetch('/studio/credits.json',{cache:'no-cache'});
+   if(!response.ok||!['ready','saved'].includes(catalog))throw Error();
+   const ledger=await response.json();
+   const ids=new Set(ledger.filter(x=>x.reviewed&&x.login.toLowerCase()===handle).map(x=>x.githubId));
+   if(ids.size>1)throw Error();
+   const {edits,titles,eligible}=progress([...ids][0],ledger,games);
+   const list=[...titles,...edits].map(x=>games.find(g=>g.id===x.game));
+   out.innerHTML=`<h3>@${esc(handle)} · ${eligible?'Ready for platform review':list.length?'In progress':'No reviewed credits yet'}</h3>
+   <div class="tally"><span>Games improved <b>${edits.length} / 5</b></span><span>Published <b>${titles.length} / 1</b></span></div>
+   ${list.map(g=>'<a class="creditTitle" href="#game/'+g.id+'">'+esc(g.title)+' ↗</a>').join('')}
+   ${eligible?row(repo+'/compare','fork','Propose a platform change'):''}`;
+  }catch{out.textContent='Credits are unavailable. Check your connection or request a review.'}
  };
 }
 
@@ -253,6 +296,7 @@ function community(){
  show(title('Community','Build together','Suggest a level, test a release or fix a bug. To contribute code, fork the game and send a pull request to its original project.')+
  row('#collection/community','people','OG Community','Explore games by independent creators.')+
  row('#submit','plus','Submit a game','Free, playable browser games with public source.')+
+ row('#platform','fork','Build the platform','Check your game credits and explore the code.')+
  row('#creator','code','Creator tools','Edit locally or connect your developer accounts.')+
  row(repo+'/blob/og-games/og-games/CONTRIBUTING.md','github','Contributor guide','How reviews, publishing and credits work.')+
  games.map(g=>row(g.source,standalone(g)?'code':'github',esc(g.title),esc(g.creator))).join('')+
@@ -344,6 +388,7 @@ function route(restoring=false){
  else if(tab==='profile')profile();
  else if(tab==='community')community();
  else if(tab==='creator'){if(dialog.open)dialog.close();creator(!restoring)}
+ else if(tab==='platform')platform();
  else if(tab==='privacy')privacy();
  else if(tab==='submit')submit();
  else if(tab==='donate')donate();
@@ -366,7 +411,7 @@ window.onhashchange=()=>route();
 async function loadCatalog(){
  catalog='loading';render();
  try{
-  const response=await fetch('/community.json?release=7f03dd5b97b33551');
+  const response=await fetch('/community.json?release=98f4bf018b5c0b03');
   if(!response.ok||response.headers.get('X-OG-Catalog')==='fallback')throw Error();
   const list=await response.json();
   if(!Array.isArray(list))throw Error();

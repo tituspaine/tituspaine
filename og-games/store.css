@@ -142,3 +142,12 @@ dialog label{display:block;font-size:14px;font-weight:bold;margin:14px 0}dialog 
   .row:has(#sectionTitle){flex-wrap:wrap}
 }
 @media(min-width:651px) and (max-width:840px){#feature[data-slide="3"] h1{font-size:4.9vw}}
+
+.buildPlatform,.qualify a,.handle,.tally{display:flex;align-items:center;gap:14px}
+.buildPlatform{border-block:1px solid var(--edge);padding:24px 0;margin:0 0 34px}
+.buildPlatform h2{font-size:21px;margin-bottom:5px}.buildPlatform .btn{margin-left:auto;flex:none}.buildPlatform>svg{width:34px;height:34px;color:var(--lime);flex:none}
+#hub .buildPlatform p{font-size:15px;max-width:none}#moreTemplates{margin:18px auto}
+.qualify{margin:18px 0 24px;border-block:1px solid var(--edge)}.qualify a{padding:16px 0;font-weight:700}.qualify a+a{border-top:1px solid var(--edge)}
+.qualify b{color:var(--lime);font-size:30px;letter-spacing:-1px}.qualify small{display:block;font-size:14px;font-weight:400;color:#bfc2ca;line-height:1.4;margin-top:4px}
+.qualify svg{flex:none;margin-left:auto}.handle input{min-width:0}.handle button{flex:none}#lookup label{margin-bottom:0}.tally{justify-content:space-between;padding:16px 0;flex-wrap:wrap;font-size:14px}.tally b,.creditTitle{color:var(--lime)}.creditTitle{display:inline-block;padding:5px 12px 5px 0}
+@media(max-width:670px){.buildPlatform{align-items:flex-start;flex-wrap:wrap}.buildPlatform>svg{display:none}.buildPlatform .btn{margin-left:0}}

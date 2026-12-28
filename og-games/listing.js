@@ -6,7 +6,7 @@ export const collections=Object.freeze({
  community:'OG Community'
 });
 export const isCollection=id=>typeof id==='string'&&Object.hasOwn(collections,id);
-export const standalone=g=>["wildroot","relic","twin-tides","cinderline","orbit-salvage","honeyfield","switchyard","glassworks","harbor-kitchen","summit-siege","deep-drill","cloudcap","inkbound","fairwind","velvet-break","snowline","pressroom","clean-sheet"].includes(g.id)&&g.play==='https://og-'+g.id+'.tituspainework.workers.dev/'&&g.source===g.play+'source/';
+export const standalone=g=>["wildroot","relic","twin-tides","cinderline","orbit-salvage","honeyfield","switchyard","glassworks","harbor-kitchen","summit-siege","deep-drill","cloudcap","inkbound","fairwind","velvet-break","snowline","pressroom","clean-sheet","lunar-cradle", "windlass", "parcel-parade", "mossbound", "lantern-fox", "arc-court", "wordloom", "ember-court", "rail-sentinel", "moss-links", "firefly-waltz", "night-wires", "saltwing", "icehouse", "coral-market", "reef-relief", "copper-current", "moonwell", "bastion-bell", "dusk-crossing", "sable-sprint", "northern-glass", "tin-scout", "patchwork-port", "candlewatch", "slipvault", "atlas-bloom", "brassbound"].includes(g.id)&&g.play==='https://og-'+g.id+'.tituspainework.workers.dev/'&&g.source===g.play+'source/';
 function site(s){
  try{
   const u=new URL(s), h=u.hostname.toLowerCase().replace(/\.+$/,'');
