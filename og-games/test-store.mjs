@@ -104,3 +104,18 @@ test('each OG release has a real cover and a scoped remix path',async()=>{
   }
  }
 });
+
+test('catalog can survive a failed upstream while honoring newer edits',async()=>{
+ const old=globalThis.fetch,url='https://oggames.orendrix.com/community.json';
+ const local=JSON.parse(readFileSync(new URL('./community.json',import.meta.url)));
+ const env={ASSETS:{fetch:async req=>{assert.equal(req.url,url);return Response.json(local)}}};
+ try{
+  globalThis.fetch=async()=>new Response('',{status:503});
+  const release=await worker.fetch(new Request(url+'?release=latest'),env);
+  assert.equal(release.headers.get('X-OG-Catalog'),'release');
+  assert.deepEqual(await release.json(),local);
+  globalThis.fetch=async()=>Response.json([sample]);
+  const edited=await worker.fetch(new Request(url),env);
+  assert.deepEqual(await edited.json(),[sample]);
+ }finally{globalThis.fetch=old}
+});
