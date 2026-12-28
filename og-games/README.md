@@ -10,6 +10,15 @@ This project lives in the **og-games** branch, inside **og-games/**. Make pull r
 | [COW Mobile · 18+](https://cow-mobile.tituspainework.workers.dev/) | [COW](https://github.com/tituspaine/COW) | Titus Paine and [asset creators](https://github.com/tituspaine/COW/blob/main/third-party/ASSETS.md) |
 | [Star Skipper](https://oggames.orendrix.com/star-skipper/) | [Single HTML starter](star-skipper/index.html) | OG Games by Orendrix Group LLC |
 
+## Permanent collections
+
+Each release has a permanent collection link alongside its own `#game/<id>` link. Use the collection with search and genre filters to narrow down what to play.
+
+- [OG Originals](https://oggames.orendrix.com/#collection/originals) features games developed by the OG Games team.
+- [OG Classics](https://oggames.orendrix.com/#collection/classics) preserves authorized open-source editions of older games.
+- [OG Reimagined](https://oggames.orendrix.com/#collection/reimagined) features original takes on familiar arcade mechanics.
+- [OG Community](https://oggames.orendrix.com/#collection/community) features independently maintained games from contributors.
+
 ## Build with us
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for review and credit requirements. The store loads accepted listings from [community.json](community.json) using the Worker. The original three games are bundled so a catalog outage cannot remove them. Only maintainers approve additions. Guest saves and studio drafts stay in browser storage. A private player profile syncs bookmarks. Orendrix handles project connections separately. Creator Studio can push a single HTML file to a new review branch using a short-lived fine-grained token restricted to a chosen repository. The default branch is untouched. This optional path contacts api.github.com directly from the browser. The token is cleared on push or dialog close. Use the GitHub site for token-free uploads and multi-file projects.

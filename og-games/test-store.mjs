@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {approved,validate} from './listing.js';
+import {approved,validate,collections,isCollection,matching} from './listing.js';
 import worker from './worker.mjs';
 const sample={id:'asteroid-test',source:'https://github.com/test/project',play:'https://demo.pages.dev/',title:'Example',genre:'Arcade',creator:'A',collaborators:'B',players:'Single player',license:'MIT',controls:'Tap',desc:'Simple',mature:false};
 test('validates every approved listing and retains the bundled games',()=>{
@@ -15,6 +15,36 @@ test('validates every approved listing and retains the bundled games',()=>{
 });
 test('rejects invalid licenses, script schemes, untrusted artwork and same-origin hosting',()=>{
  for(const [field,value] of [['play','javascript:alert(1)'],['play','https://oggames.orendrix.com/x'],['image','data:text/html,bad'],['license','Proprietary'],['source','https://github.com.attacker.example/a/b'],['id','"'],['creator','']])assert.ok(validate({...sample,[field]:value}));
+});
+test('allows only dedicated local WebP covers or existing raw GitHub image URLs',()=>{
+ for(const image of ['/assets/cover-a-game-1.webp','https://raw.githubusercontent.com/person/repo/main/img.png'])assert.equal(approved([{...sample,image}],[])[0].image,image);
+ for(const image of ['/assets/cover-.webp','/assets/cover-bad.svg','/assets/cover-../elsewhere.webp','//assets/cover-a.webp','/assets/cover-a.webp?x','/assets/cover-a%2fescape.webp','/assets/icon.webp','/assets/cover-a.webp#x'])assert.ok(validate({...sample,image}));
+});
+test('collection links stay stable and imported games default to the community',()=>{
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ assert.deepEqual(Object.keys(collections),['originals','classics','reimagined','community']);
+ assert.equal(approved([sample],[])[0].collection,'community');
+ for(const [collection,label] of Object.entries(collections)){
+  assert.ok(html.includes('href="#collection/'+collection+'" data-collection="'+collection+'"'));
+  assert.ok(html.includes('>'+label+'<'));
+  assert.equal(approved([{...sample,collection}],[])[0].collection,collection);
+ }
+ for(const collection of [0,null,{},['originals'],'__proto__','constructor','Originals','unknown','<script>']){
+  assert.equal(isCollection(collection),false);
+  assert.equal(approved([{...sample,collection}],[]).length,0);
+ }
+});
+test('collections, genre, search and saved filters compose without dropping source or credits',()=>{
+ const games=approved([sample,{...sample,id:'b',collection:'classics'}, {...sample,id:'c',collection:'classics',genre:'Puzzle'}],[]);
+ const results=filters=>matching(games,filters).map(g=>g.id);
+ assert.deepEqual(results({collection:'community'}),['asteroid-test']);
+ assert.deepEqual(results({collection:'classics'}),['b','c']);
+ assert.deepEqual(results({query:'OG CLASSICS',genre:'Puzzle'}),['c']);
+ assert.deepEqual(results({collection:'classics',saved:new Set(['b']),query:'example'}),['b']);
+ assert.deepEqual(results({collection:'originals'}),[]);
+ assert.deepEqual(results({collection:'reimagined'}),[]);
+ assert.equal(games[1].source,sample.source);
+ assert.equal(games[1].collaborators,sample.collaborators);
 });
 const url='https://oggames.orendrix.com';
 const env={ASSETS:{fetch:async r=>new Response(new URL(r.url).pathname)}};

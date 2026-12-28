@@ -4,29 +4,36 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Creator Studio · OG Games</title>
 <meta name="theme-color" content="#0b0c0f">
+<link rel="icon" href="/assets/mark.svg">
 <link rel="stylesheet" href="/studio/studio.css">
 <script defer src="/studio/studio.js"></script>
 <script type="module" src="/studio/push.js"></script>
 </head>
 <body>
 <header><div class="bar">
-<a href="/" class="back"><svg viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg>OG Games</a>
+<a href="/" class="back" aria-label="OG Games store"><img src="/assets/mark.svg" alt="" width="47" height="26"><b>GAMES</b></a>
 <span class="v"></span><h1>Creator Studio</h1>
 <div class="right"></div>
-<button id="ask"><svg viewBox="0 0 24 24"><path d="M10 3Q10 12 2 13Q10 13 10 22Q10 13 18 13Q10 12 10 3ZM19 2v6m-3-3h6"/></svg>Ask AI</button>
-<button id="publish" class="accent">Publish <svg viewBox="0 0 24 24"><path d="M5 19 18 6M6 6h12v12"/></svg></button>
+<button id="projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5h7l3 3h8v12H3V8Zm0 3h18"/></svg>Projects</button>
+<button id="create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>New game</button>
 </div></header>
 <main>
 <div class="heading">
-<div><div class="eyebrow">GAME EDITOR</div><h2 id="title">Star Skipper</h2></div>
+<div class="identity">
+<div class="nameRow"><h2 id="title">Star Skipper</h2>
+<button id="rename" class="quiet" title="Rename project" aria-label="Rename project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 12-12 5 5-12 12-6 1zm9-9 5 5"/></svg></button></div>
+<div class="origin"><span id="saved" role="status">Opening editor…</span><a id="upstream" hidden target="_blank" rel="noopener noreferrer">Original source ↗</a></div>
+</div>
 <div class="right"></div>
-<button id="import" class="quiet"><svg viewBox="0 0 24 24"><path d="M3 8V5h7l3 3h8v12H3V8Zm0 3h18"/></svg>Open HTML</button>
-<button class="download"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download</button>
+<button id="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 12 2 13Q10 13 10 22Q10 13 18 13Q10 12 10 3ZM19 2v6m-3-3h6"/></svg>Ask AI</button>
+<button class="download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download</button>
+<button id="publish" class="accent">Publish <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 18 6M6 6h12v12"/></svg></button>
 <input type="file" id="file" accept="text/html,.html,.htm" hidden>
 </div>
+<div id="fetching" role="status" hidden><span id="fetchText"></span><button id="retry" hidden>Retry</button><button id="dismiss" aria-label="Dismiss">×</button></div>
 <div class="workspace">
-<section class="editor">
-<div class="tabs"><button id="tune" aria-pressed="true">Customize</button><button id="code" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Source</button></div>
+<section class="editor" id="editor">
+<div class="tabs"><button id="tune" aria-pressed="true">Customize</button><button id="code" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Source</button><div class="right"></div><button id="mobileRun">Run ↑</button></div>
 <div id="settings">
 <label>Game title<input id="name" maxlength="15" value="Star Skipper" autocomplete="off" spellcheck="false"></label>
 <small id="nameHint">Up to two words, seven letters or digits each.</small>
@@ -35,28 +42,54 @@
 <label>Starting speed <span data-for="startSpeed"></span><input id="startSpeed" type="range" min="30" max="165"></label>
 <label>Steering speed <span data-for="shipSpeed"></span><input id="shipSpeed" type="range" min="110" max="350"></label>
 <label>Points per star <span data-for="starPoints"></span><input id="starPoints" type="range" min="10" max="500" step="10"></label>
-<small>Changes restart the preview. Play to test your settings.</small>
+<small>Run the game to try these settings. Changes restart an active preview.</small>
 </div>
-<div id="custom" hidden><h3>Custom game</h3><p>These controls work with the Star Skipper starter. Edit your game in Source or use Ask AI.</p></div>
+<div id="custom" hidden><h3>Custom game</h3><p>This game uses its own settings. Edit the HTML in Source or use Ask AI to prepare a change. Choose Run to try it.</p><button id="customCode">Edit source</button><p>For sliders and color controls, start a new Star Skipper project.</p></div>
 <div id="source" hidden>
 <textarea id="html" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Game HTML" placeholder="Paste your complete HTML game here."></textarea>
 <div class="tools"><button id="copy">Copy code</button><button id="all">Select all</button><div class="right"></div><small>⌘ / Ctrl + Enter</small></div>
 </div>
-<div class="bottom"><button id="restore" class="quiet">Reset starter</button><small id="saved" role="status">Loading…</small></div>
+<div class="bottom"><button id="restore" class="quiet">Reset starter</button><button id="duplicate" class="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5V3H3v13h2"/></svg>Duplicate</button></div>
 </section>
 <section class="preview" id="preview">
-<div class="tools"><h3>Preview</h3><div class="right"></div>
+<div class="tools"><h3>Preview</h3><button class="quiet" id="editMobile">Edit ↓</button><div class="right"></div>
 <button id="shape" aria-label="Toggle portrait view" title="Toggle portrait view"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></button>
 <button id="expand" aria-label="Expand preview" title="Expand preview"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
 <button id="stop" aria-label="Stop game" title="Stop game"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></svg></button>
 <button class="accent" id="run"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></svg>Run</button>
 </div>
-<div class="screen"><p id="empty">Choose Run to preview your game.</p></div>
+<div class="screen"><div id="empty"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M13 8 27 18 13 28Z"/></svg><h3>Ready to test</h3><p>Review the source, then choose Run.</p></div></div>
 <small id="message" role="status">The preview runs locally with external assets disabled.</small>
 </section>
 </div>
+<footer><a href="/#discover">← Discover games</a><a href="/#creator">Creator tools</a><a href="/#submit">Submit a game ↗</a></footer>
 </main>
-<dialog id="ai"><div class="tools"><h2>Ask AI</h2><button class="close" aria-label="Close">×</button></div>
+<dialog id="library"><div class="tools"><h2>My projects</h2><button class="close" type="button" aria-label="Close">×</button></div>
+<p>Drafts are saved in this browser. Download a copy before clearing site data or changing devices.</p>
+<div id="items"></div><button class="accent" id="newFromLibrary">+ New game</button>
+</dialog>
+<dialog id="choose">
+<div class="tools"><h2>New game</h2><button class="close" type="button" aria-label="Close">×</button></div>
+<p>Start a separate draft. Your other projects stay in this browser.</p>
+<button id="starter" class="template"><span><b>Star Skipper</b><small>Customize colors, speed and scoring.</small></span><span>Start →</span></button>
+<div class="rowButtons"><button id="blank">Blank HTML</button><button id="import">Open HTML</button><button id="gitImport">From GitHub</button></div>
+<div id="catalog" hidden><h3>Remix an OG game</h3><p class="caption">Import a copy from the original public GitHub repository. Review the code before running it.</p>
+<div id="remixes"></div></div>
+</dialog>
+<dialog id="fromGit">
+<div class="tools"><h2>Import from GitHub</h2><button class="close" type="button" aria-label="Close">×</button></div>
+<p>Choose a public repository with a self-contained index.html at its root, under 1 MB. Imports have no access to your GitHub account.</p>
+<form id="fetchRepo"><label>GitHub repository<input id="fromUrl" required placeholder="owner/repository" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+<small>Check the project’s license before sharing a remix. Keep the original credits and note your changes.</small>
+<button class="accent">Import draft</button></form>
+</dialog>
+<dialog id="renameForm"><div class="tools"><h2>Rename project</h2><button class="close" type="button" aria-label="Close">×</button></div>
+<form id="renameProject"><label>Project name<input id="projectName" required maxlength="60" autocomplete="off"></label>
+<small>This label is for your library. Edit the game title in Customize or Source.</small><button class="accent">Save name</button></form>
+</dialog>
+<dialog id="remove"><h2>Delete draft?</h2><p id="deleteNotice"></p><div class="links"><button class="close">Cancel</button><button id="erase">Delete draft</button></div></dialog>
+
+<dialog id="ai"><div class="tools"><h2>Ask AI</h2><button class="close" type="button" aria-label="Close">×</button></div>
 <p>Describe your change, copy the prompt with your code, then paste it into your AI chat.</p>
 <label>What should change?<textarea id="request" rows="4" placeholder="Add a shield that protects my ship from one hit."></textarea></label>
 <button id="prompt" class="accent">Copy prompt and source</button>
@@ -64,13 +97,13 @@
 <textarea id="manual" readonly hidden aria-label="Copy prompt manually"></textarea>
 <p>Paste the returned HTML into Source, replacing the whole file, then press Run. Review code before you share it. Remove any private information or keys first.</p>
 </dialog>
-<dialog id="guide"><div class="tools"><h2>Publish your game</h2><button class="close" aria-label="Close">×</button></div>
-<p>Publish a single HTML game from a public repo you control. Review the code and remove all secrets first.</p>
+<dialog id="guide"><div class="tools"><h2>Publish your game</h2><button class="close" type="button" aria-label="Close">×</button></div>
+<p>Review your code, credits and license first. Remove all secrets. Publishing uses a public repository you control.</p>
 <button class="accent" id="direct">Push to a GitHub branch</button>
 <p>Or use the steps below without a token.</p>
 <ol><li><strong>Save your game</strong><p>Test it, then save a single file called index.html.</p><button class="download">Download index.html</button></li>
-<li><strong>Share the source</strong><p>Create a public repository and choose an open-source license. For the starter, keep its copyright, note your changes and include Apache 2.0. Use Add file → Upload files, then commit index.html.</p>
-<a href="https://github.com/new" target="_blank" rel="noopener noreferrer">Create repository ↗</a> · <a href="https://signup.orendrix.com/network/open/github" target="_blank" rel="noopener noreferrer">Connect GitHub ↗</a>
+<li><strong>Share the source</strong><p>Create a public repository for this game. Choose a license, include upstream notices and document your changes. For OG remixes keep Apache 2.0. Use Add file → Upload files to commit index.html. Include credits for every collaborator and asset in your README.</p>
+<button id="readme">Download README template</button><br><br><a href="https://github.com/new" target="_blank" rel="noopener noreferrer">Create repository ↗</a> · <a href="https://signup.orendrix.com/network/open/github" target="_blank" rel="noopener noreferrer">Connect GitHub ↗</a>
 <details><summary>Updating an existing game?</summary>
 <label>GitHub repository<input id="repo" placeholder="owner/repository" autocomplete="off"></label>
 <a id="editLink" target="_blank" rel="noopener noreferrer" hidden>Edit index.html on GitHub ↗</a>
@@ -78,7 +111,7 @@
 <li><strong>Put it online</strong><p>In Workers &amp; Pages, create a Pages project with Direct Upload. Upload a folder or ZIP containing index.html at its root. Test the public link.</p><a href="https://dash.cloudflare.com/" rel="noopener noreferrer" target="_blank">Open Cloudflare ↗</a><p>For automatic deployments, import your GitHub project in Cloudflare instead. After you merge an approved change, Cloudflare builds the updated game.</p><a href="https://signup.orendrix.com/network/open/hosting" target="_blank" rel="noopener noreferrer">Connect hosting in Orendrix ↗</a></li>
 <li><strong>Submit to OG Games</strong><p>Send your playable URL and public GitHub link for review.</p><a href="/#submit">Submit game ↗</a></li></ol>
 </dialog>
-<dialog id="upload"><div class="tools"><h2>Push to GitHub</h2><button class="close" aria-label="Close">×</button></div>
+<dialog id="upload"><div class="tools"><h2>Push to GitHub</h2><button class="close" type="button" aria-label="Close">×</button></div>
 <p>Choose your own public repo or fork with a license. We’ll commit the complete game as index.html on a new branch. Your default branch stays unchanged.</p>
 <label>Public repository<input id="targetRepo" placeholder="owner/repository" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
 <p>For this optional direct push, use a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">short-lived GitHub token ↗</a>. Select only this repository and allow Contents read and write. Keep other permissions off.</p>
@@ -86,7 +119,7 @@
 <small>Sent directly to GitHub for this push. The store never receives or saves it. Revoke it after use.</small>
 <p id="target"></p><button id="pushBranch" class="accent" disabled>Push review branch</button><p role="status" id="pushStatus"></p><a id="review" hidden target="_blank" rel="noopener noreferrer">Review changes on GitHub ↗</a>
 </dialog>
-<dialog id="replace"><h2>Replace your draft?</h2><p>Your current draft will be overwritten on this device. Download a copy first if you want to keep it.</p>
-<div class="links"><button class="download">Download</button><button class="close">Cancel</button><button id="confirm" class="accent">Replace</button></div></dialog>
+<dialog id="replace"><h2>Reset starter?</h2><p>This opens a fresh copy of Star Skipper. Your current draft stays in Projects.</p>
+<div class="links"><button class="download">Download</button><button class="close">Cancel</button><button id="confirm" class="accent">Start fresh</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>

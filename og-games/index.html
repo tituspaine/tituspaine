@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OG Games — Free, open-source browser games</title>
 <meta name="theme-color" content="#0b0c0f">
-<meta name="description" content="Play Biker Lite, COW Mobile and Star Skipper in your browser for free. See the source, remix a game or publish your own on OG Games by Orendrix.">
+<meta name="description" content="Play free, open-source browser games. Explore OG Originals, OG Classics, OG Reimagined and OG Community, or share your own game on OG Games by Orendrix.">
 <link rel="canonical" href="https://oggames.orendrix.com/">
 <meta property="og:title" content="OG Games — Play free. Build together.">
 <meta property="og:description" content="Free, open-source games for your phone and desktop. Play instantly or contribute on GitHub.">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="/assets/mark.svg"><link rel="apple-touch-icon" href="/assets/icon-192.png">
 <link rel="manifest" href="/app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="preload" as="image" href="/assets/biker.webp" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/cover-freefall.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff" href="/assets/dm7.woff" crossorigin>
 <link href="/store.css" rel="stylesheet">
 <script type="module" src="/store.js"></script>
@@ -35,27 +35,46 @@
 </div>
 </div></header>
 <main class="shell">
+<section id="hub" aria-label="Creator hub" hidden></section>
+<div id="shop">
 <section id="feature" aria-roledescription="carousel" aria-label="Featured games">
-<div class="art"><img src="/assets/biker.webp" fetchpriority="high" alt="" id="featureArt"></div>
+<div class="art"><img src="/assets/cover-freefall.webp" fetchpriority="high" alt="" id="featureArt"></div>
 <div class="featureCopy">
-<div class="eyebrow"><i></i>Featured game</div>
-<h1 id="headline"><img src="/assets/biker.svg" alt="Biker Lite"></h1>
-<p id="hook">Cut off rivals with your light trail. Race solo or battle friends in a neon arena.</p>
-<div class="actions"><a id="launch" class="btn primary" href="https://bikerlite.com/"><span data-icon="play"></span>Play now</a>
-<a id="source" class="btn glass" href="https://github.com/tituspaine/LiteBike" rel="noopener noreferrer" target="_blank"><span data-icon="github"></span>GitHub</a>
-<button class="btn glass save" id="heroSave" aria-label="Save Biker Lite" data-icon="bookmark"></button></div>
+<div class="eyebrow" id="ribbon"><i></i>New release</div>
+<h1 id="headline">Free<span>fall</span></h1>
+<p id="hook">Carry medicine across a rain-soaked skyline. Three clinics are waiting.</p>
+<div class="actions"><a id="launch" class="btn primary" href="https://og-freefall.tituspainework.workers.dev/"><span data-icon="play"></span>Play now</a>
+<a id="source" class="btn glass" href="https://github.com/tituspaine/og-freefall" rel="noopener noreferrer" target="_blank"><span data-icon="github"></span>GitHub</a>
+<button class="btn glass save" id="heroSave" aria-label="Save Freefall" data-icon="bookmark"></button></div>
 </div>
 <div class="controls"><div id="dots"></div><div class="arrows"><button class="mini" id="prev" aria-label="Previous game" data-icon="left"></button><button class="mini" id="next" aria-label="Next game" data-icon="right"></button></div></div>
 </section>
 <section id="browse" aria-labelledby="sectionTitle">
-<div class="row"><h2 id="sectionTitle">All games</h2><div class="layout"><label id="filter"><span data-icon="sliders"></span><select id="genre" aria-label="Filter by genre"><option value="">All genres</option></select><span data-icon="down"></span></label>
+<a id="allGames" hidden href="#discover"><span data-icon="left"></span><span>All games</span></a>
+<div id="collections" role="navigation" aria-label="Collections">
+<a href="#collection/originals" data-collection="originals">
+<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M35 0 25 22 5 12l11 18L0 45l22-2-1 21 15-19 20 9-8-19 16-15-23 1Z"/><path class="cut" d="m34 17-5 11-10-5 5 9-8 7 11-1v10l7-9 10 5-4-10 8-7-11 1Z"/></svg>
+<span>OG Originals<small>Made by OG Games</small></span></a>
+<a href="#collection/classics" data-collection="classics">
+<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M15 3h14v4h4v4h4v14h-4v4h-4v4h-4v7h30v4h5v14H4V44h5v-4h10v-7h-4v-4h-4v-4H7V11h4V7h4zM42 33h10v5H42z"/><path class="cut" d="M14 13h4V9h8v4h-8v7h-4zm-4 36h44v4H10z"/></svg>
+<span>OG Classics<small>Preserved favorites</small></span></a>
+<a href="#collection/reimagined" data-collection="reimagined">
+<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2 63 19 32 36 1 19Zm-21 25 21 12 21-12 10 6-31 17L1 33Zm0 14 21 12 21-12 10 6-31 17L1 47Z"/><path class="cut" d="M32 11 47 19 32 27 17 19Z"/></svg>
+<span>OG Reimagined<small>Fresh takes on classics</small></span></a>
+<a href="#collection/community" data-collection="community">
+<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 19a11 11 0 1 1 22 0 11 11 0 1 1-22 0ZM1 55a23 21 0 0 1 46 0Zm39-43a10 10 0 1 1-3 17 16 16 0 0 0 3-17Zm-1 22c14-2 24 7 24 21H52c0-9-5-17-13-21Z"/></svg>
+<span>OG Community<small>Independent creators</small></span></a>
+</div>
+<div id="recent" hidden></div><div class="row"><h2 id="sectionTitle">All games</h2><div class="layout"><label id="filter"><span data-icon="sliders"></span><select id="genre" aria-label="Filter by genre"><option value="">All genres</option></select><span data-icon="down"></span></label>
 <div class="switcher"><button aria-label="Grid view" data-icon="grid" aria-pressed="true" id="grid"></button><button aria-label="List view" data-icon="list" aria-pressed="false" id="list"></button></div></div></div>
+<p id="summary" role="status"></p>
+<p id="catalogWarning" hidden>Some games couldn’t load. <button type="button" id="retry">Try again</button></p>
 <div id="games"></div>
 <noscript><p><a href="https://bikerlite.com/">Biker Lite</a> · <a href="https://cow-mobile.tituspainework.workers.dev/">COW Mobile · 18+</a> · <a href="/star-skipper/">Star Skipper</a></p></noscript>
 </section>
-<section class="band"><span class="buildIcon" data-icon="code"></span><div><h2>Built in the open.</h2><p>Every game is free to play. Fork one on GitHub or share your own.</p></div><a href="#submit" class="btn"><span data-icon="plus"></span>Submit a game</a></section>
-</main>
-<footer class="shell"><span>OG Games by <a href="https://orendrix.com/">Orendrix</a></span><a href="#install">Add to Home Screen</a><a href="#creator">Creator tools</a><a id="storeRepo" href="https://github.com/tituspaine/tituspaine/tree/og-games/og-games">Store source <span data-icon="external"></span></a><a href="#privacy">Privacy</a></footer>
+<section class="band"><span class="buildIcon" data-icon="code"></span><div><h2>Make the next game.</h2><p>Open a game in the editor, try your ideas and share a playable version.</p></div><a href="#creator" class="btn"><span data-icon="code"></span>Creator hub</a></section>
+</div></main>
+<footer class="shell"><span>OG Games by <a href="https://orendrix.com/">Orendrix</a></span><a href="#install">Add to Home Screen</a><a href="#creator">Creator hub</a><a id="storeRepo" href="https://github.com/tituspaine/tituspaine/tree/og-games/og-games">Store source <span data-icon="external"></span></a><a href="#privacy">Privacy</a></footer>
 <dialog id="modal" aria-labelledby="mt"><button id="close" class="mini" data-icon="close" aria-label="Close"></button><div id="content"></div></dialog>
 <div role="status" id="toast"></div>
 </body></html>

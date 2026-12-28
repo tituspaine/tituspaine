@@ -51,7 +51,7 @@ send.onclick=async()=>{
   const target=await api('');
   if(target.private||target.visibility!=='public'||target.archived||target.disabled||target.full_name.toLowerCase()!==repo.toLowerCase())throw Error('Choose an active public repository.');
   if(!target.license||!target.license.spdx_id||['NOASSERTION','NONE'].includes(target.license.spdx_id))throw Error('Add a recognized open-source license to the repository first.');
-  if(source.includes('Star Skipper | Copyright 2026')&&target.license.spdx_id!=='Apache-2.0')throw Error('Use the Apache 2.0 license for this starter in the guided flow.');
+  if((source.includes('Star Skipper | Copyright 2026')||source.includes('OG remix of '))&&target.license.spdx_id!=='Apache-2.0')throw Error('Use the Apache 2.0 license for this OG remix in the guided flow.');
   const base=target.default_branch;
   if(!/^[A-Za-z0-9_.-]+$/.test(base))throw Error('For this project, use the GitHub website to propose changes.');
   const ref=await api('/git/ref/heads/'+encodeURIComponent(base));
