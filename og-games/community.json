@@ -254,5 +254,21 @@
     "image": "/assets/cover-evolution-of-trust.webp",
     "mature": false,
     "players": "Single player"
+  },
+  {
+    "id": "gridland",
+    "title": "Gridland",
+    "genre": "Puzzle",
+    "creator": "Doublespeak Games",
+    "collaborators": "Doublespeak Games and the project’s GitHub contributors. Opens the studio’s original web release.",
+    "desc": "Daytime matches build your town. When darkness falls, use the same board to defend it from the monsters outside.",
+    "controls": "Choose a New Game slot. Swap neighboring tiles to make sets of three or more. Spend daylight gathering supplies and prepare for nightfall. Best on a wide screen.",
+    "source": "https://github.com/doublespeakgames/gridland",
+    "play": "https://gridland.doublespeakgames.com/",
+    "license": "MPL-2.0",
+    "collection": "classics",
+    "image": "/assets/cover-gridland.webp",
+    "mature": false,
+    "players": "Single player"
   }
 ]
