@@ -121,3 +121,24 @@ dialog label{display:block;font-size:14px;font-weight:bold;margin:14px 0}dialog 
 @media(max-width:760px){.intro,.hubFoot{grid-template-columns:100%}.intro{padding:25px 22px;margin:16px 0 27px}.introArt{display:none}.intro h2{font-size:51px}.sectionHead{align-items:stretch;flex-direction:column;margin-bottom:15px}.sectionHead p,.intro p{font-size:15px!important}.hubSearch input{width:100%}.templates{gap:10px}.templates a{gap:12px}.hubFoot{margin-top:25px}.intro .actions{margin-top:20px;gap:8px;flex-wrap:wrap}.intro .btn{font-size:14px;height:44px;padding:0 12px}.templates img{aspect-ratio:1}.intro:before{mask-image:linear-gradient(90deg,transparent 12%,black)}}
 @media(max-width:650px){.templates{grid-template-columns:1fr}.templates img{width:29%;aspect-ratio:1.55}#feature[data-slide="3"] h1{font-size:clamp(44px,12vw,62px)}#feature[data-slide="3"] .art img{object-position:82% 50%}.list .by{font-size:12px}.list .by small{display:none}.by{gap:6px}.by small{margin-left:4px}.by a:first-child{min-width:0}.guideLink{margin:8px 0 0;display:block}}
 @media(max-width:390px){.intro .actions .btn{width:100%}.intro h2{font-size:44px}.intro{padding:21px}.gameInfo h3{font-size:18px}.by small{display:none}.by{font-size:12px}.templates a{gap:12px}#sectionTitle[data-count]:not([data-count=""])::after{display:none}}
+
+/* Browse the latest group or open a playable example in the studio. */
+#quick{display:flex;align-items:center;gap:8px;margin:0 0 22px;overflow:auto;scrollbar-width:none}
+#quick a,#quick button{background:#16191d;border:1px solid var(--edge);border-radius:22px;flex:none;height:40px;padding:0 17px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold}
+#quick a[aria-current]{background:#f1f3f5;color:#15171a}
+#quick button{margin-left:auto;border-color:#baff454a;color:var(--lime);background:#baff450a}
+#quick button:disabled{opacity:.42}
+#quick :focus-visible{outline-offset:-3px}
+#quick :hover{border-color:var(--lime)}
+.cover[href*="og-twin-tides."] img,.banner img[src*="cover-twin-tides"]{object-position:94% center}
+#feature[data-slide="3"] .art img{object-position:80% 47%}
+#feature[data-slide="3"] h1{font-size:clamp(40px,5.25vw,84px);white-space:nowrap}
+@media(max-width:650px){
+  #feature[data-slide="3"] h1{font-size:clamp(36px,10vw,59px)}
+  #feature[data-slide="3"] .art img{object-position:93% center}
+  #quick{gap:6px;margin-bottom:18px;display:grid;grid-template-columns:repeat(3,1fr)}
+  #quick a,#quick button{font-size:13px;padding:0 4px}
+  #quick button{width:100%;grid-column:1/-1}
+  .row:has(#sectionTitle){flex-wrap:wrap}
+}
+@media(min-width:651px) and (max-width:840px){#feature[data-slide="3"] h1{font-size:4.9vw}}

@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="/assets/mark.svg"><link rel="apple-touch-icon" href="/assets/icon-192.png">
 <link rel="manifest" href="/app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="preload" as="image" href="/assets/cover-freefall.webp" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/cover-twin-tides.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff" href="/assets/dm7.woff" crossorigin>
 <link href="/store.css" rel="stylesheet">
 <script type="module" src="/store.js"></script>
@@ -38,14 +38,14 @@
 <section id="hub" aria-label="Creator hub" hidden></section>
 <div id="shop">
 <section id="feature" aria-roledescription="carousel" aria-label="Featured games">
-<div class="art"><img src="/assets/cover-freefall.webp" fetchpriority="high" alt="" id="featureArt"></div>
+<div class="art"><img src="/assets/cover-twin-tides.webp" fetchpriority="high" alt="" id="featureArt"></div>
 <div class="featureCopy">
 <div class="eyebrow" id="ribbon"><i></i>New release</div>
-<h1 id="headline">Free<span>fall</span></h1>
-<p id="hook">Carry medicine across a rain-soaked skyline. Three clinics are waiting.</p>
-<div class="actions"><a id="launch" class="btn primary" href="https://og-freefall.tituspainework.workers.dev/"><span data-icon="play"></span>Play now</a>
-<a id="source" class="btn glass" href="https://github.com/tituspaine/og-freefall" rel="noopener noreferrer" target="_blank"><span data-icon="github"></span>GitHub</a>
-<button class="btn glass save" id="heroSave" aria-label="Save Freefall" data-icon="bookmark"></button></div>
+<h1 id="headline">Twin <span>Tides</span></h1>
+<p id="hook">One swipe moves two fish. Bring them home together across 24 reefs.</p>
+<div class="actions"><a id="launch" class="btn primary" href="https://og-twin-tides.tituspainework.workers.dev/"><span data-icon="play"></span>Play now</a>
+<a id="source" class="btn glass" href="https://github.com/tituspaine/og-twin-tides" rel="noopener noreferrer" target="_blank"><span data-icon="github"></span>GitHub</a>
+<button class="btn glass save" id="heroSave" aria-label="Save Twin Tides" data-icon="bookmark"></button></div>
 </div>
 <div class="controls"><div id="dots"></div><div class="arrows"><button class="mini" id="prev" aria-label="Previous game" data-icon="left"></button><button class="mini" id="next" aria-label="Next game" data-icon="right"></button></div></div>
 </section>
@@ -65,7 +65,8 @@
 <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 19a11 11 0 1 1 22 0 11 11 0 1 1-22 0ZM1 55a23 21 0 0 1 46 0Zm39-43a10 10 0 1 1-3 17 16 16 0 0 0 3-17Zm-1 22c14-2 24 7 24 21H52c0-9-5-17-13-21Z"/></svg>
 <span>OG Community<small>Independent creators</small></span></a>
 </div>
-<div id="recent" hidden></div><div class="row"><h2 id="sectionTitle">All games</h2><div class="layout"><label id="filter"><span data-icon="sliders"></span><select id="genre" aria-label="Filter by genre"><option value="">All genres</option></select><span data-icon="down"></span></label>
+<div id="recent" hidden></div>
+<div id="quick" hidden><a href="#discover">All games</a><a href="#new">Just added</a><a href="#remix">Remixable</a><button id="shuffle">Surprise me</button></div><div class="row"><h2 id="sectionTitle">All games</h2><div class="layout"><label id="filter"><span data-icon="sliders"></span><select id="genre" aria-label="Filter by genre"><option value="">All genres</option></select><span data-icon="down"></span></label>
 <div class="switcher"><button aria-label="Grid view" data-icon="grid" aria-pressed="true" id="grid"></button><button aria-label="List view" data-icon="list" aria-pressed="false" id="list"></button></div></div></div>
 <p id="summary" role="status"></p>
 <p id="catalogWarning" hidden>Some games couldn’t load. <button type="button" id="retry">Try again</button></p>

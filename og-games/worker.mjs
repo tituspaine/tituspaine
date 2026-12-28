@@ -1,7 +1,7 @@
 import {player} from './player.mjs';
 // Refresh the branch cache when shipping a catalog change with the Worker.
 // Routine catalog-only merges still flow through the branch URL.
-const config='https://raw.githubusercontent.com/tituspaine/tituspaine/og-games/og-games/community.json?release=fd211055e2ed0f8d';
+const config='https://raw.githubusercontent.com/tituspaine/tituspaine/og-games/og-games/community.json?release=07be5045cb80682a';
 const starScript="'sha256-4nAOcHwd6/asp65Bc9sf8KKyltE1Jyo4MXIrf1Sm+fw='";
 const common="default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; connect-src 'self'; ";
 async function catalog(){
@@ -16,7 +16,7 @@ async function catalog(){
 export default {
  async fetch(request,env){
   const u=new URL(request.url),p=u.pathname;
-  const release=p.match(/^\/api\/releases\/(wildroot|relic)$/);
+  const release=p.match(/^\/api\/releases\/(wildroot|relic|twin-tides|cinderline|orbit-salvage|honeyfield|switchyard|glassworks|harbor-kitchen|summit-siege|deep-drill|cloudcap)$/);
   if(release){
     if(request.method!=='GET')return new Response(null,{status:405});
     try{

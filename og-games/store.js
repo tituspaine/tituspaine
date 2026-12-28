@@ -8,6 +8,7 @@ const builtins=[
  {id:'biker-lite',title:'Biker Lite',genre:'Racing',players:'Multiplayer',art:'biker',tile:'ride',desc:'Cut off rivals with your light trail. Race solo or battle friends in a neon arena.',play:'https://bikerlite.com/',source:'https://github.com/tituspaine/LiteBike',credits:'https://bikerlite.com/licenses.txt',collaborators:'Three.js, Space Grotesk and Oxanium',controls:'Turn your phone sideways. Hold the steering side to boost through a turn. On a keyboard, steer with A and D, brake with S and boost with Shift.',tags:'arena bikes racing relay team bots action solo arcade space war'},
  {id:'cow-mobile',title:'COW Mobile',genre:'Shooter',players:'Multiplayer',art:'cow',desc:'Capture the waterfront sector by sector. Join a team or practice against bots. Ages 18+.',play:'https://cow-mobile.tituspainework.workers.dev/',source:'https://github.com/tituspaine/COW',credits:'https://github.com/tituspaine/COW/blob/main/third-party/ASSETS.md',collaborators:'Poly Haven artists Amal Kumar, Benny Weimer, GurJas Studios and Charlotte Baglioni. Three.js and Barlow Condensed',controls:'Use landscape mode in a WebGL 2 browser. Pick a callsign and choose a match. Offline practice is available after the first download.',mature:true,tags:'fps tactical action team bots solo practice offline alpha'},
  {id:'star-skipper',title:'Star Skipper',genre:'Arcade',players:'Single player',art:'star',desc:'Slip between asteroids and scoop up stars. Fly close to the rocks for a score bonus.',play:'/star-skipper/',source:base+'/star-skipper',creator:'OG Games',credits:base+'/LICENSE',controls:'Drag left or right to steer. On desktop, use the arrow keys or A and D. Press P to pause and Space to restart.',tags:'space pixel remix endless survival retro solo starter'}].map(g=>({creator:'Titus Paine',license:'Apache-2.0',collection:'originals',...g,hero:'/assets/'+g.art+'.webp',image:'/assets/'+(g.tile||g.art)+'.webp'}));
+const freshGames=new Set(["twin-tides","cinderline","orbit-salvage","honeyfield","switchyard","glassworks","harbor-kitchen","summit-siege","deep-drill","cloudcap"]);
 const featured=[...builtins];
 let recent=[];
 try{recent=JSON.parse(readRecent()).filter(x=>typeof x==='string').slice(0,6)}catch{}
@@ -59,10 +60,10 @@ function saveState(el,g){
 }
 function feature(i){
  slide=(i+featured.length)%featured.length;const g=featured[slide];
- $('#ribbon').innerHTML='<i></i>'+(g.id==='freefall'?'New release':g.mature?'Featured game · 18+':'Featured game');
+ $('#ribbon').innerHTML='<i></i>'+(freshGames.has(g.id)?'New release':g.mature?'Featured game · 18+':'Featured game');
  $('#feature').dataset.slide=slide;$('#featureArt').src=g.hero;
- $('#headline').innerHTML=g.id==='freefall'?'Free<span>fall</span>':slide?g.title.split(' ')[0]+' <span>'+g.title.split(' ')[1]+'</span>':'<img src="/assets/biker.svg" alt="Biker Lite">';
- $('#hook').textContent=g.id==='freefall'?'Carry medicine across a rain-soaked skyline. Three clinics are waiting.':g.desc;$('#launch').href=g.play;$('#source').href=g.source;
+ $('#headline').innerHTML=g.id==='freefall'?'Free<span>fall</span>':slide?esc(g.title.split(' ')[0])+' <span>'+esc(g.title.split(' ')[1]||'')+'</span>':'<img src="/assets/biker.svg" alt="Biker Lite">';
+ $('#hook').textContent=g.id==='twin-tides'?'One swipe moves two fish. Bring them home together across 24 reefs.':g.id==='freefall'?'Carry medicine across a rain-soaked skyline. Three clinics are waiting.':g.desc;$('#launch').href=g.play;$('#source').href=g.source;
  $('#source').setAttribute('aria-label',g.title+' on GitHub');saveState($('#heroSave'),g);
  document.querySelectorAll('#dots button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===slide)));
 }
@@ -115,18 +116,30 @@ function emptyState(only,filtered){
  return `<div class="empty"><h3>${heading}</h3><p>${body}</p>${action}</div>`;
 }
 function render(){
- const q=query.value.trim(),only=activeTab==='saved',filtered=!!(q||genre.value);
- $('#feature').hidden=!!(only||filtered||collection);
- $('#collections').hidden=only;
+ const q=query.value.trim(),only=activeTab==='saved',filtered=!!(q||genre.value),latest=activeTab==='new',canEdit=activeTab==='remix';
+ $('#quick').hidden=!!(collection||only||catalog==='loading');
+ for(const link of document.querySelectorAll('#quick a')){
+  if(link.hash==='#'+activeTab)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ }
+ $('#feature').hidden=!!(only||filtered||collection||latest||canEdit);
+ $('#collections').hidden=only||latest||canEdit;
  $('#allGames').hidden=!collection;
  for(const link of collectionLinks){
   if(link.dataset.collection===collection)link.setAttribute('aria-current','page');
   else link.removeAttribute('aria-current');
  }
- const heading=only?'Saved':collections[collection]||(q?'Results':'All games');
+ const heading=latest?'Just added':canEdit?'Remixable':only?'Saved':collections[collection]||(q?'Results':'All games');
  $('#sectionTitle').textContent=heading;
- showRecent(!collection&&!only&&!filtered);
- const found=matching(games,{saved:only?saved:null,genre:genre.value,query:q,collection});
+ showRecent(!collection&&!only&&!filtered&&!latest&&!canEdit);
+ const pool=latest?games.filter(g=>freshGames.has(g.id)&&remixable(g)):canEdit?games.filter(remixable):games;
+ const found=matching(pool,{saved:only?saved:null,genre:genre.value,query:q,collection});
+ const playable=found.filter(g=>!g.mature);
+ $('#shuffle').disabled=!playable.length;
+ $('#shuffle').onclick=()=>{
+  const unplayed=playable.filter(g=>!recent.includes(g.id)), choices=unplayed.length?unplayed:playable;
+  const pick=choices[Math.floor(Math.random()*choices.length)];
+  if(pick)location.hash='#game/'+pick.id;
+ };
  $('#count').textContent=saved.size||'';
  $('#summary').textContent=found.length&&collection&&!filtered?overview[collection]:filtered?found.length+(found.length===1?' game':' games')+(q?' matching “'+q+'”':''):'';
  $('#catalogWarning').hidden=!['offline','saved'].includes(catalog);
@@ -134,6 +147,10 @@ function render(){
  $('.band').hidden=collection==='community'&&!found.length&&catalog==='ready'&&!games.some(g=>g.collection===collection);
  $('#sectionTitle').setAttribute('data-count',catalog==='ready'&&!filtered&&found.length?String(found.length):'');
  $('#games').innerHTML=found.length?found.map(card).join(''):emptyState(only,filtered);
+ if(canEdit)for(const link of document.querySelectorAll('.cardActions .btn')){
+   const game=found.find(g=>g.play===link.getAttribute('href'));
+   if(game){link.href='/studio/#remix/'+game.id;link.textContent='Remix';link.setAttribute('aria-label','Remix '+game.title)}
+ }
  const lookup=new Map(games.map(g=>[g.id,g]));
  document.querySelectorAll('[data-save]').forEach(b=>saveState(b,lookup.get(b.dataset.save)));
  if($('#reset'))$('#reset').onclick=()=>{genre.value=query.value='';render()};
@@ -152,7 +169,7 @@ query.onblur=()=>document.body.classList.remove('searching');
 document.addEventListener('keydown',e=>{if(dialog.open)return;if(e.key==='/'&&document.activeElement!==query&&!e.ctrlKey&&!e.metaKey){e.preventDefault();find()}if(e.key==='Escape'){query.value='';query.blur();render()}if(e.key==='Enter'&&document.activeElement===query)query.blur()});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-save]');if(b)toggle(b.dataset.save);
- const nav=e.target.closest('nav a');if(nav&&['#discover','#saved'].includes(nav.hash)){query.value=genre.value='';if(location.hash===nav.hash)route()}
+ const nav=e.target.closest('nav a, #quick a');if(nav&&['#discover','#saved','#new','#remix'].includes(nav.hash)){query.value=genre.value='';if(location.hash===nav.hash)route()}
 });
 function show(html){
  $('#content').innerHTML=html;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
@@ -160,7 +177,7 @@ function show(html){
 }
 function close(){
  dialog.close();
- history.replaceState(null,'',location.pathname+location.search+(!$('#hub').hidden?'#creator':collection?'#collection/'+collection:activeTab==='saved'?'#saved':''));
+ history.replaceState(null,'',location.pathname+location.search+(!$('#hub').hidden?'#creator':collection?'#collection/'+collection:activeTab!=='discover'?'#'+activeTab:''));
  route(true);
 }
 $('#close').onclick=close;dialog.oncancel=e=>{e.preventDefault();close()};dialog.onclick=e=>{if(e.target===dialog)close()};
@@ -260,7 +277,7 @@ function submit(){
  <label>License<select name="license" required><option value="">Choose a license</option>${licenses.map(l=>'<option>'+l+'</option>').join('')}</select></label>
  <p class="fine">For another open-source license, <a href="${repo}/issues/new?title=%5BOG%20Games%5D%20License%20review" ${external}>request review</a>.</p>
  <label>Genre<input name="genre" placeholder="Arcade, Puzzle, Racing…" required maxlength="24"></label>
- <label>Mode<select name="players"><option>Single player</option><option>Multiplayer</option><option>Local co-op</option></select></label>
+ <label>Mode<select name="players"><option>Single player</option><option>Multiplayer</option><option>Local co-op</option><option>Local multiplayer</option></select></label>
  <label>About the game<input name="desc" required placeholder="What does the player do?" maxlength="180"></label>
  <label>Controls<input name="controls" required placeholder="How to move, jump or restart" maxlength="300"></label>
  <label>Cover image (optional)<input name="image" type="url" maxlength="335" placeholder="https://raw.githubusercontent.com/…"></label>
@@ -333,16 +350,16 @@ function route(restoring=false){
  else{
  if(dialog.open)dialog.close();
  $('#hub').hidden=true;$('#shop').hidden=false;
- activeTab=tab==='saved'?'saved':'discover';
+ activeTab=['saved','new','remix'].includes(tab)?tab:'discover';
  collection=tab==='collection'&&isCollection(id)?id:'';
  document.title=collection?collections[collection]+' — OG Games':'OG Games — Free, open-source browser games';
  if(!restoring){
-  if(tab==='saved'||tab==='discover')query.value=genre.value='';
-  if(collection||tab==='saved'||tab==='discover')window.scrollTo(0,0);
+  if(['saved','discover','new','remix'].includes(tab))query.value=genre.value='';
+  if(collection||['saved','discover','new','remix'].includes(tab))window.scrollTo(0,0);
  }
  render();
  }
- document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+(['community','creator'].includes(tab)?tab:activeTab))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+(['community','creator'].includes(tab)?tab:activeTab==='saved'?'saved':'discover'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 dialog.addEventListener('close',()=>{if(!dialog.open)$('#content').replaceChildren()});
 window.onhashchange=()=>route();
@@ -353,9 +370,9 @@ async function loadCatalog(){
   if(!response.ok||response.headers.get('X-OG-Catalog')==='fallback')throw Error();
   const list=await response.json();
   if(!Array.isArray(list))throw Error();
-  games=[...builtins,...approved(list,builtins)];
+  const entries=approved(list,builtins);games=[...entries.filter(g=>freshGames.has(g.id)),...builtins,...entries.filter(g=>!freshGames.has(g.id))];
   catalog=response.headers.get('X-OG-Catalog')==='saved'?'saved':'ready';filters();
-  const lead=games.find(g=>g.id==='freefall'&&remixable(g));
+  const lead=games.find(g=>g.id==='twin-tides'&&g.source==='https://github.com/tituspaine/og-twin-tides'&&remixable(g));
   if(lead&&!featured.includes(lead)){
    const fresh=featured.length===3;
    featured[3]={...lead,hero:lead.image};drawDots();feature(fresh&&!slide?3:slide);

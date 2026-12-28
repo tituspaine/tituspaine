@@ -86,3 +86,21 @@ test('source bundles are restricted to each exact OG release',async()=>{
  const w=await worker.fetch(new Request('https://oggames.orendrix.com/api/releases/relic',{method:'POST'}),{});
  assert.equal(w.status,405);
 });
+
+test('each OG release has a real cover and a scoped remix path',async()=>{
+ const data=JSON.parse(readFileSync(new URL('./community.json',import.meta.url)));
+ const studio=readFileSync(new URL('./studio/studio.js',import.meta.url),'utf8');
+ const paths=new Set();
+ for(const g of data.filter(x=>x.creator==='OG Games')){
+  assert.equal(g.play,'https://og-'+g.id+'.tituspainework.workers.dev/');
+  assert.ok(!paths.has(g.play)); paths.add(g.play);
+  const cover=readFileSync(new URL('.'+g.image,import.meta.url));
+  assert.equal(cover.toString('ascii',8,12),'WEBP');
+  assert.ok(studio.includes("'"+g.id+"'")||studio.includes('"'+g.id+'"'));
+  assert.ok(g.source==='https://github.com/tituspaine/og-'+g.id||g.source===g.play+'source/');
+  if(g.source===g.play+'source/'){
+    const res=await worker.fetch(new Request('https://oggames.orendrix.com/api/releases/'+g.id,{method:'POST'}),{});
+    assert.equal(res.status,405);
+  }
+ }
+});

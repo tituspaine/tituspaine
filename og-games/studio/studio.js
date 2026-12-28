@@ -8,15 +8,25 @@ const say=(text,warn=false)=>{$('message').textContent=text;$('message').classLi
 const games=new Map([
   ['freefall','Freefall'],['ricochet','Ricochet'],['coil-garden','Coil Garden'],['tidebreak','Tidebreak'],['flux','Flux'],
   ['afterimage','Afterimage'],['driftwing','Driftwing'],['last-light','Last Light'],
-  ['rush-hour','Rush Hour'],['wildroot','Wildroot'],['relic','Relic'],['undertow','Undertow']
+  ['rush-hour','Rush Hour'],['wildroot','Wildroot'],['relic','Relic'],['undertow','Undertow'],
+  ["twin-tides","Twin Tides"],
+  ["cinderline","Cinderline"],
+  ["orbit-salvage","Orbit Salvage"],
+  ["honeyfield","Honeyfield"],
+  ["switchyard","Switchyard"],
+  ["glassworks","Glassworks"],
+  ["harbor-kitchen","Harbor Kitchen"],
+  ["summit-siege","Summit Siege"],
+  ["deep-drill","Deep Drill"],
+  ["cloudcap","Cloudcap"]
 ]);
 function gitBundle(repo){
- const match=String(repo).match(/^tituspaine\/og-(wildroot|relic)$/);
+ const match=String(repo).match(/^tituspaine\/og-(wildroot|relic|twin-tides|cinderline|orbit-salvage|honeyfield|switchyard|glassworks|harbor-kitchen|summit-siege|deep-drill|cloudcap)$/);
  return match?match[1]:'';
 }
 function sourceURL(repo){
  const slug=gitBundle(repo);
- return slug?'https://og-'+slug+'.tituspainework.workers.dev/source/':'https://github.com/'+repo;
+ return slug&&!["cinderline","glassworks","harbor-kitchen","honeyfield","orbit-salvage","relic","summit-siege","switchyard","twin-tides","wildroot"].includes(slug)?'https://og-'+slug+'.tituspainework.workers.dev/source/':'https://github.com/'+repo;
 }
 const memory=new Map();
 const uid=()=>crypto.randomUUID();
@@ -217,11 +227,11 @@ function remixSource(text,repo){
   const notice='<!--\n  OG remix of '+games.get(key)+' | Copyright 2026 Orendrix Group LLC\n  Developed for OG Games with OpenAI Codex.\n  SPDX-License-Identifier: Apache-2.0\n  Original source '+sourceURL(repo)+'\n  Modified in OG Games Creator Studio. Install scripts and icons omitted.\n  Preserve upstream notices and describe your changes.\n-->\n';
   return clean.replace(/^(\s*<!doctype html>\s*)?/i,(_,doctype)=>(doctype||'')+notice);
 }
-async function importRepo(raw){
+async function importRepo(raw,release=false){
   const repo=repoName(raw);
   if(!repo)return flash('Enter a repository as owner/repository.');
   const ticket=++requestId;
-  const bundle=gitBundle(repo);
+  const bundle=release?gitBundle(repo):'';
   $('fetching').hidden=false;
   if(bundle){
     $('retry').hidden=true;$('fetchText').textContent='Importing '+games.get(bundle)+'…';
@@ -236,7 +246,7 @@ async function importRepo(raw){
     }catch{
       if(ticket!==requestId)return;
       $('fetchText').textContent='Game source unavailable. Try again or open a downloaded HTML file.';
-      $('retry').hidden=false;$('retry').onclick=()=>importRepo(repo);
+      $('retry').hidden=false;$('retry').onclick=()=>importRepo(repo,true);
     }
     return;
   }
@@ -283,7 +293,7 @@ async function templates(){
       const repo='tituspaine/og-'+slug;
       if(!published.has(repo)&&!rows.some(g=>g.source===sourceURL(repo)))continue;
       const button=make('button',name);
-      button.append(make('span','↗'));button.onclick=()=>{$('choose').close();importRepo(repo)};
+      button.append(make('span','↗'));button.onclick=()=>{$('choose').close();importRepo(repo,true)};
       $('remixes').append(button);
     }
     $('catalog').hidden=!$('remixes').childElementCount;
@@ -297,7 +307,7 @@ function routeRemix(){
   history.replaceState(null,'',location.pathname+location.search);
   if(slug==='star-skipper'){$('starter').click();return}
   if(!games.has(slug))return flash('Unknown starter. Choose a game from New game.');
-  importRepo('tituspaine/og-'+slug);
+  importRepo('tituspaine/og-'+slug,true);
 }
 window.addEventListener('hashchange',routeRemix);
 $('customCode').onclick=()=>{tab(true);html.focus()};
