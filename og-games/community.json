@@ -208,6 +208,38 @@
     "players": "Local multiplayer"
   },
   {
+    "id": "snowline",
+    "title": "Snowline",
+    "genre": "Racing",
+    "desc": "Carve through five alpine slalom courses, from Bluebird Pass to Polar Night. Chase a gold time and keep every gate clean.",
+    "controls": "Hold the left or right side to steer. Press both sides to brake. On a keyboard, steer with ←/→ or A/D and brake with ↓ or S. P pauses, R restarts and M toggles sound.",
+    "play": "https://og-snowline.tituspainework.workers.dev/",
+    "source": "https://og-snowline.tituspainework.workers.dev/source/",
+    "license": "Apache-2.0",
+    "creator": "OG Games",
+    "collaborators": "Creative direction by Titus Paine for Orendrix Group LLC. Code and procedural art made with OpenAI Codex.",
+    "collection": "reimagined",
+    "image": "/assets/cover-snowline.webp",
+    "mature": false,
+    "players": "Single player"
+  },
+  {
+    "id": "pressroom",
+    "title": "Pressroom",
+    "genre": "Word",
+    "desc": "Set type in a magical print shop. Use three linked clues to finish each of 60 editions, or try the daily page.",
+    "controls": "Tap a numbered slot, then a golden tile. Matching numbers share a letter. Type letters, use 1–7 or arrows to select, Backspace to undo and Enter to print.",
+    "play": "https://og-pressroom.tituspainework.workers.dev/",
+    "source": "https://og-pressroom.tituspainework.workers.dev/source/",
+    "license": "Apache-2.0",
+    "creator": "OG Games",
+    "collaborators": "Creative direction by Titus Paine for Orendrix Group LLC. Code and procedural art made with OpenAI Codex.",
+    "collection": "originals",
+    "image": "/assets/cover-pressroom.webp",
+    "mature": false,
+    "players": "Single player"
+  },
+  {
     "id": "clean-sheet",
     "title": "Clean Sheet",
     "genre": "Sports",

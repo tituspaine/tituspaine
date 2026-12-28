@@ -119,3 +119,11 @@ test('catalog can survive a failed upstream while honoring newer edits',async()=
   assert.deepEqual(await edited.json(),[sample]);
  }finally{globalThis.fetch=old}
 });
+
+test('catalog release queries agree across the app, editor and offline cache',()=>{
+ const version=readFileSync(new URL('./worker.mjs',import.meta.url),'utf8').match(/release=([a-f0-9]{16})/)[1];
+ for(const f of ['worker.mjs','store.js','sw.js','studio/studio.js']){
+  const file=readFileSync(new URL('./'+f,import.meta.url),'utf8');
+  assert.ok(file.includes('?release='+version),'Refresh the release query in '+f);
+ }
+});

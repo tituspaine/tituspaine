@@ -10,6 +10,31 @@ This project lives in the **og-games** branch, inside **og-games/**. Make pull r
 | [COW Mobile · 18+](https://cow-mobile.tituspainework.workers.dev/) | [COW](https://github.com/tituspaine/COW) | Titus Paine and [asset creators](https://github.com/tituspaine/COW/blob/main/third-party/ASSETS.md) |
 | [Star Skipper](https://oggames.orendrix.com/star-skipper/) | [Single HTML starter](star-skipper/index.html) | OG Games by Orendrix Group LLC |
 
+## December 28 game releases
+
+[Play the latest games](https://oggames.orendrix.com/#new) · [Browse remixable games](https://oggames.orendrix.com/#remix)
+
+Each game runs on its own origin. Open it in a browser to play, then use Add to Home Screen to keep a shortcut. To clone a source bundle, download the Git file and run `git clone source.bundle game-name` locally. Each release includes the Worker build, installation icons, Apache 2.0 license, credits and tests.
+
+| Game | Source | Creator Studio |
+|---|---|---|
+| [Twin Tides](https://og-twin-tides.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-twin-tides) | [Remix](https://oggames.orendrix.com/studio/#remix/twin-tides) |
+| [Cinderline](https://og-cinderline.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-cinderline) | [Remix](https://oggames.orendrix.com/studio/#remix/cinderline) |
+| [Orbit Salvage](https://og-orbit-salvage.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-orbit-salvage) | [Remix](https://oggames.orendrix.com/studio/#remix/orbit-salvage) |
+| [Honeyfield](https://og-honeyfield.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-honeyfield) | [Remix](https://oggames.orendrix.com/studio/#remix/honeyfield) |
+| [Switchyard](https://og-switchyard.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-switchyard) | [Remix](https://oggames.orendrix.com/studio/#remix/switchyard) |
+| [Glassworks](https://og-glassworks.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-glassworks) | [Remix](https://oggames.orendrix.com/studio/#remix/glassworks) |
+| [Harbor Kitchen](https://og-harbor-kitchen.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-harbor-kitchen) | [Remix](https://oggames.orendrix.com/studio/#remix/harbor-kitchen) |
+| [Summit Siege](https://og-summit-siege.tituspainework.workers.dev/) | [GitHub](https://github.com/tituspaine/og-summit-siege) | [Remix](https://oggames.orendrix.com/studio/#remix/summit-siege) |
+| [Deep Drill](https://og-deep-drill.tituspainework.workers.dev/) | [Git and ZIP](https://og-deep-drill.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/deep-drill) |
+| [Cloudcap](https://og-cloudcap.tituspainework.workers.dev/) | [Git and ZIP](https://og-cloudcap.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/cloudcap) |
+| [Inkbound](https://og-inkbound.tituspainework.workers.dev/) | [Git and ZIP](https://og-inkbound.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/inkbound) |
+| [Fairwind](https://og-fairwind.tituspainework.workers.dev/) | [Git and ZIP](https://og-fairwind.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/fairwind) |
+| [Velvet Break](https://og-velvet-break.tituspainework.workers.dev/) | [Git and ZIP](https://og-velvet-break.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/velvet-break) |
+| [Snowline](https://og-snowline.tituspainework.workers.dev/) | [Git and ZIP](https://og-snowline.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/snowline) |
+| [Pressroom](https://og-pressroom.tituspainework.workers.dev/) | [Git and ZIP](https://og-pressroom.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/pressroom) |
+| [Clean Sheet](https://og-clean-sheet.tituspainework.workers.dev/) | [Git and ZIP](https://og-clean-sheet.tituspainework.workers.dev/source/) | [Remix](https://oggames.orendrix.com/studio/#remix/clean-sheet) |
+
 ## Permanent collections
 
 Each release has a permanent collection link alongside its own `#game/<id>` link. Use the collection with search and genre filters to narrow down what to play.

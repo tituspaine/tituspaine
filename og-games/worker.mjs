@@ -1,13 +1,13 @@
 import {player} from './player.mjs';
 // Refresh the branch cache when shipping a catalog change with the Worker.
 // Routine catalog-only merges still flow through the branch URL.
-const config='https://raw.githubusercontent.com/tituspaine/tituspaine/og-games/og-games/community.json?release=4503ef5d4b225674';
+const config='https://raw.githubusercontent.com/tituspaine/tituspaine/og-games/og-games/community.json?release=7f03dd5b97b33551';
 const starScript="'sha256-4nAOcHwd6/asp65Bc9sf8KKyltE1Jyo4MXIrf1Sm+fw='";
 const common="default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; connect-src 'self'; ";
 // Keep the checked-in release playable through an upstream outage or a stale
 // GitHub edge. Reject only specific obsolete snapshots, so future catalog edits,
 // including removals, are picked up without a Worker deploy.
-const stale=new Set(["ca8185d0381b47a22aab677046332f783154170632897cc188f4d08e0330569a", "d593e3882cafb971296e432fd112f1b7e6eb3d7ae4ad7ddabf71a2eff1d30fd6"]);
+const stale=new Set(["5166e0752ab8281323efc185d596f30d1b50786b4460da21a367f5a54e965b3b", "ca8185d0381b47a22aab677046332f783154170632897cc188f4d08e0330569a", "d593e3882cafb971296e432fd112f1b7e6eb3d7ae4ad7ddabf71a2eff1d30fd6"]);
 async function catalog(request,env){
  const headers={'Cache-Control':'no-cache, must-revalidate','X-Content-Type-Options':'nosniff','X-OG-Catalog':'github'};
  try{
@@ -35,7 +35,7 @@ async function catalog(request,env){
 export default {
  async fetch(request,env){
   const u=new URL(request.url),p=u.pathname;
-  const release=p.match(/^\/api\/releases\/(wildroot|relic|twin-tides|cinderline|orbit-salvage|honeyfield|switchyard|glassworks|harbor-kitchen|summit-siege|deep-drill|cloudcap|inkbound|fairwind|velvet-break|clean-sheet)$/);
+  const release=p.match(/^\/api\/releases\/(wildroot|relic|twin-tides|cinderline|orbit-salvage|honeyfield|switchyard|glassworks|harbor-kitchen|summit-siege|deep-drill|cloudcap|inkbound|fairwind|velvet-break|snowline|pressroom|clean-sheet)$/);
   if(release){
     if(request.method!=='GET')return new Response(null,{status:405});
     try{

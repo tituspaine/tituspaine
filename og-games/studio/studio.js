@@ -22,10 +22,12 @@ const games=new Map([
   ["inkbound","Inkbound"],
   ["fairwind","Fairwind"],
   ["velvet-break","Velvet Break"],
+  ["snowline","Snowline"],
+  ["pressroom","Pressroom"],
   ["clean-sheet","Clean Sheet"]
 ]);
 function gitBundle(repo){
- const match=String(repo).match(/^tituspaine\/og-(wildroot|relic|twin-tides|cinderline|orbit-salvage|honeyfield|switchyard|glassworks|harbor-kitchen|summit-siege|deep-drill|cloudcap|inkbound|fairwind|velvet-break|clean-sheet)$/);
+ const match=String(repo).match(/^tituspaine\/og-(wildroot|relic|twin-tides|cinderline|orbit-salvage|honeyfield|switchyard|glassworks|harbor-kitchen|summit-siege|deep-drill|cloudcap|inkbound|fairwind|velvet-break|snowline|pressroom|clean-sheet)$/);
  return match?match[1]:'';
 }
 function sourceURL(repo){
@@ -288,7 +290,7 @@ $('fetchRepo').onsubmit=e=>{
 // Only display published OG games. The allowlist, never catalog data, builds the import URL.
 async function templates(){
   try{
-    const response=await fetch('/community.json?release=4503ef5d4b225674',{signal:AbortSignal.timeout(6500)});
+    const response=await fetch('/community.json?release=7f03dd5b97b33551',{signal:AbortSignal.timeout(6500)});
     if(!response.ok)return;
     const rows=await response.json();
     if(!Array.isArray(rows))return;

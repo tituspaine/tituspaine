@@ -8,7 +8,7 @@ const builtins=[
  {id:'biker-lite',title:'Biker Lite',genre:'Racing',players:'Multiplayer',art:'biker',tile:'ride',desc:'Cut off rivals with your light trail. Race solo or battle friends in a neon arena.',play:'https://bikerlite.com/',source:'https://github.com/tituspaine/LiteBike',credits:'https://bikerlite.com/licenses.txt',collaborators:'Three.js, Space Grotesk and Oxanium',controls:'Turn your phone sideways. Hold the steering side to boost through a turn. On a keyboard, steer with A and D, brake with S and boost with Shift.',tags:'arena bikes racing relay team bots action solo arcade space war'},
  {id:'cow-mobile',title:'COW Mobile',genre:'Shooter',players:'Multiplayer',art:'cow',desc:'Capture the waterfront sector by sector. Join a team or practice against bots. Ages 18+.',play:'https://cow-mobile.tituspainework.workers.dev/',source:'https://github.com/tituspaine/COW',credits:'https://github.com/tituspaine/COW/blob/main/third-party/ASSETS.md',collaborators:'Poly Haven artists Amal Kumar, Benny Weimer, GurJas Studios and Charlotte Baglioni. Three.js and Barlow Condensed',controls:'Use landscape mode in a WebGL 2 browser. Pick a callsign and choose a match. Offline practice is available after the first download.',mature:true,tags:'fps tactical action team bots solo practice offline alpha'},
  {id:'star-skipper',title:'Star Skipper',genre:'Arcade',players:'Single player',art:'star',desc:'Slip between asteroids and scoop up stars. Fly close to the rocks for a score bonus.',play:'/star-skipper/',source:base+'/star-skipper',creator:'OG Games',credits:base+'/LICENSE',controls:'Drag left or right to steer. On desktop, use the arrow keys or A and D. Press P to pause and Space to restart.',tags:'space pixel remix endless survival retro solo starter'}].map(g=>({creator:'Titus Paine',license:'Apache-2.0',collection:'originals',...g,hero:'/assets/'+g.art+'.webp',image:'/assets/'+(g.tile||g.art)+'.webp'}));
-const freshGames=new Set(["twin-tides","cinderline","orbit-salvage","honeyfield","switchyard","glassworks","harbor-kitchen","summit-siege","deep-drill","cloudcap","inkbound","fairwind","velvet-break","clean-sheet"]);
+const freshGames=new Set(["twin-tides","cinderline","orbit-salvage","honeyfield","switchyard","glassworks","harbor-kitchen","summit-siege","deep-drill","cloudcap","inkbound","fairwind","velvet-break","snowline","pressroom","clean-sheet"]);
 const featured=[...builtins];
 let recent=[];
 try{recent=JSON.parse(readRecent()).filter(x=>typeof x==='string').slice(0,6)}catch{}
@@ -366,7 +366,7 @@ window.onhashchange=()=>route();
 async function loadCatalog(){
  catalog='loading';render();
  try{
-  const response=await fetch('/community.json?release=4503ef5d4b225674');
+  const response=await fetch('/community.json?release=7f03dd5b97b33551');
   if(!response.ok||response.headers.get('X-OG-Catalog')==='fallback')throw Error();
   const list=await response.json();
   if(!Array.isArray(list))throw Error();
