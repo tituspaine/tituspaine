@@ -32,3 +32,18 @@ test('starter hash matches the game and preview is isolated',async()=>{
  assert.equal(await home.text(),'/index.html');
  assert.ok(!home.headers.get('content-security-policy').includes('unsafe-inline'));
 });
+
+import {plan,create} from './new-game.mjs';
+test('new games get a standalone public repository and never push the storefront',()=>{
+ const spec=plan('High Tide!');
+ assert.equal(spec.repo,'tituspaine/og-high-tide');
+ assert.throws(()=>plan(' ! '));
+ assert.deepEqual(spec.args.slice(0,7),['repo','create',spec.repo,'--public','--add-readme','--license','apache-2.0']);
+ assert.ok(!spec.args.includes('--source')&&!spec.args.includes('--push'));
+ let calls=0;
+ assert.throws(()=>create('High Tide',()=>{calls++;return 'other'}));
+ assert.equal(calls,1);
+ const responses=['tituspaine','',JSON.stringify({html_url:spec.url,private:false,fork:false})];
+ assert.equal(create('High Tide',()=>responses.shift()),spec.url);
+ assert.equal(responses.length,0);
+});

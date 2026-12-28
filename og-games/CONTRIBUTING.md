@@ -1,5 +1,13 @@
 # Publish a game or contribute an improvement
 
+## Start a new OG Games title
+
+Every new first-party game gets its own public repository when development begins. The store holds the listing. A patch, level or feature belongs in the existing game's repository.
+
+From this directory, preview the repository with `node new-game.mjs "Game Title"`. To create it with the authenticated maintainer account, run `node new-game.mjs "Game Title" --create`. This creates a public `tituspaine/og-game-title` repository with a README and the Apache 2.0 license. It never uploads this checkout. If creation is interrupted, check GitHub before retrying. A collaborator contributing their own game can use their own account.
+
+In the game repo, add the source, play instructions, live URL, build and test steps, contributor guide, credits and third-party asset licenses. Publish and verify the game before adding it to the store.
+
 ## Submit a new game
 
 1. Open [Creator Studio](https://oggames.orendrix.com/studio/) to remix Star Skipper or start with your own project. Keep copyright notices, the license and a note of changes on a remix.
