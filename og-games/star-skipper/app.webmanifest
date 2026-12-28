@@ -1,0 +1,22 @@
+{
+  "id": "/star-skipper/",
+  "name": "Star Skipper",
+  "short_name": "Star Skipper",
+  "start_url": "/star-skipper/",
+  "scope": "/star-skipper/",
+  "display": "standalone",
+  "background_color": "#0c0823",
+  "theme_color": "#0c0823",
+  "icons": [
+    {
+      "src": "/star-skipper/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/star-skipper/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

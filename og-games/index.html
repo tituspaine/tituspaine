@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OG Games — Free, open-source browser games</title>
+<meta name="theme-color" content="#0b0c0f">
+<meta name="description" content="Play Biker Lite, COW Mobile and Star Skipper in your browser for free. See the source, remix a game or publish your own on OG Games by Orendrix.">
+<link rel="canonical" href="https://oggames.orendrix.com/">
+<meta property="og:title" content="OG Games — Play free. Build together.">
+<meta property="og:description" content="Free, open-source games for your phone and desktop. Play instantly or contribute on GitHub.">
+<meta property="og:image" content="https://oggames.orendrix.com/assets/ride.webp">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/mark.svg"><link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="manifest" href="/app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preload" as="image" href="/assets/biker.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff" href="/assets/dm7.woff" crossorigin>
+<link href="/store.css" rel="stylesheet">
+<script type="module" src="/store.js"></script>
+</head>
+<body>
+<a class="skip" href="#browse">Skip to games</a>
+<header><div class="shell top">
+<a href="/" class="logo" aria-label="OG Games home"><img width="52" height="30" src="/assets/mark.svg" alt="">GAMES</a>
+<nav aria-label="Main">
+<a href="#discover" aria-current="page">Discover</a>
+<a href="#saved">Saved<span id="count"></span></a>
+<a href="#community">Community</a>
+<a href="#creator">Create</a>
+</nav>
+<div class="tools">
+<label class="search"><span data-icon="search"></span><input id="query" placeholder="Search games" type="search" aria-label="Search games" autocomplete="off" maxlength="80"><kbd>/</kbd></label>
+<button aria-label="Search games" class="mobile-search mini" data-icon="search" id="find"></button>
+<button id="donate" class="small"><span data-icon="heart"></span>Donate</button>
+<a href="#profile" id="avatar" class="mini" aria-label="Sign in or create profile" title="Player profile" data-icon="user"></a>
+</div>
+</div></header>
+<main class="shell">
+<section id="feature" aria-roledescription="carousel" aria-label="Featured games">
+<div class="art"><img src="/assets/biker.webp" fetchpriority="high" alt="" id="featureArt"></div>
+<div class="featureCopy">
+<div class="eyebrow"><i></i>Featured game</div>
+<h1 id="headline"><img src="/assets/biker.svg" alt="Biker Lite"></h1>
+<p id="hook">Cut off rivals with your light trail. Race solo or battle friends in a neon arena.</p>
+<div class="actions"><a id="launch" class="btn primary" href="https://bikerlite.com/"><span data-icon="play"></span>Play now</a>
+<a id="source" class="btn glass" href="https://github.com/tituspaine/LiteBike" rel="noopener noreferrer" target="_blank"><span data-icon="github"></span>GitHub</a>
+<button class="btn glass save" id="heroSave" aria-label="Save Biker Lite" data-icon="bookmark"></button></div>
+</div>
+<div class="controls"><div id="dots"></div><div class="arrows"><button class="mini" id="prev" aria-label="Previous game" data-icon="left"></button><button class="mini" id="next" aria-label="Next game" data-icon="right"></button></div></div>
+</section>
+<section id="browse" aria-labelledby="sectionTitle">
+<div class="row"><h2 id="sectionTitle">All games</h2><div class="layout"><label id="filter"><span data-icon="sliders"></span><select id="genre" aria-label="Filter by genre"><option value="">All genres</option></select><span data-icon="down"></span></label>
+<div class="switcher"><button aria-label="Grid view" data-icon="grid" aria-pressed="true" id="grid"></button><button aria-label="List view" data-icon="list" aria-pressed="false" id="list"></button></div></div></div>
+<div id="games"></div>
+<noscript><p><a href="https://bikerlite.com/">Biker Lite</a> · <a href="https://cow-mobile.tituspainework.workers.dev/">COW Mobile · 18+</a> · <a href="/star-skipper/">Star Skipper</a></p></noscript>
+</section>
+<section class="band"><span class="buildIcon" data-icon="code"></span><div><h2>Built in the open.</h2><p>Every game is free to play. Fork one on GitHub or share your own.</p></div><a href="#submit" class="btn"><span data-icon="plus"></span>Submit a game</a></section>
+</main>
+<footer class="shell"><span>OG Games by <a href="https://orendrix.com/">Orendrix</a></span><a href="#install">Add to Home Screen</a><a href="#creator">Creator tools</a><a id="storeRepo" href="https://github.com/tituspaine/tituspaine/tree/og-games/og-games">Store source <span data-icon="external"></span></a><a href="#privacy">Privacy</a></footer>
+<dialog id="modal" aria-labelledby="mt"><button id="close" class="mini" data-icon="close" aria-label="Close"></button><div id="content"></div></dialog>
+<div role="status" id="toast"></div>
+</body></html>

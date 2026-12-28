@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'">
+<title>Game preview</title>
+<script>
+if (parent !== window) {
+  addEventListener('message', function run(e) {
+    if(e.source !== parent || e.data?.type !== 'og-run' || typeof e.data.html !== 'string') return;
+    removeEventListener('message',run);
+    const policy = document.querySelector('meta[http-equiv]').outerHTML;
+    document.open();
+    addEventListener('error',e=>parent.postMessage({type:'og-error',message:e.message?.slice(0,180)},'*'));
+    document.write('<!doctype html>'+policy+e.data.html.replace(/^\s*<!doctype html>/i,''));
+    document.close();
+  });
+  parent.postMessage({type:'og-ready'},'*');
+}
+</script></html>

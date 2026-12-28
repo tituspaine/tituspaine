@@ -1,0 +1,31 @@
+# OG Games
+
+[Free browser games](https://oggames.orendrix.com/) · [Creator Studio](https://oggames.orendrix.com/studio/) · [Submit a game](https://oggames.orendrix.com/#submit)
+
+This project lives in the **og-games** branch, inside **og-games/**. Make pull requests against that branch. The surrounding profile repository and its default branch have separate uses.
+
+| Play | Source | Credits |
+|---|---|---|
+| [Biker Lite](https://bikerlite.com/) | [LiteBike](https://github.com/tituspaine/LiteBike) | Titus Paine and [libraries and fonts](https://bikerlite.com/licenses.txt) |
+| [COW Mobile · 18+](https://cow-mobile.tituspainework.workers.dev/) | [COW](https://github.com/tituspaine/COW) | Titus Paine and [asset creators](https://github.com/tituspaine/COW/blob/main/third-party/ASSETS.md) |
+| [Star Skipper](https://oggames.orendrix.com/star-skipper/) | [Single HTML starter](star-skipper/index.html) | OG Games by Orendrix Group LLC |
+
+## Build with us
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for review and credit requirements. The store loads accepted listings from [community.json](community.json) using the Worker. The original three games are bundled so a catalog outage cannot remove them. Only maintainers approve additions. Guest saves and studio drafts stay in browser storage. A private player profile syncs bookmarks. Orendrix handles project connections separately.
+
+## Run locally
+
+From this folder, run `python3 -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000. The static preview supports play, local bookmarks and editing. Run `node --test test-player.mjs test-store.mjs` with Node 24 to test the backend and listing rules. Profile operations require a Worker with a D1 binding. The production handler restricts requests to the live origin.
+
+## Operations
+
+- Worker `og-games` serves only index.html, app.webmanifest, store.css, store.js, sw.js, icons.js, listing.js, and the assets, star-skipper and studio directories. Use the Workers static assets upload API, HTML handling none, run_worker_first true and a binding named ASSETS. Upload worker.mjs as the entry point and player.mjs as its module.
+- Apply schema.sql to the dedicated D1 database and bind it as DB. Use a LIMITER rate limit binding, 30 operations per minute by path and hashed address. Never put tokens in this repository.
+- Preserve the sandbox, CSP and response headers in worker.mjs. When updating the inline starter game, refresh the SHA-256 script digest in worker.mjs and change the cache version in sw.js. The isolated preview is the only page that allows user scripts. Never cache account endpoints.
+- On a frontend release rebuild the assets and redeploy through Cloudflare. A reviewed community.json merge needs no separate frontend deployment. Allow several minutes for caches to refresh. To remove a listing, revert that entry and confirm it disappears.
+- A profile key allows access to bookmarks alone. This project stores neither payment credentials nor developer tokens. Stripe hosts checkout. Game accounts, external projects, saved scores and third-party services have their own privacy settings.
+
+## License and credits
+
+Store code and the Star Skipper starter are licensed under [Apache 2.0](LICENSE). DM Sans is distributed under the [SIL Open Font License](assets/OFL.txt). The promotional covers were made with OpenAI image generation and are illustrations. They are not in-game screenshots. The linked games retain their own licenses, marks and asset notices. GitHub and other service marks belong to their owners.
