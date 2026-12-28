@@ -129,7 +129,8 @@ function render(){
  const found=matching(games,{saved:only?saved:null,genre:genre.value,query:q,collection});
  $('#count').textContent=saved.size||'';
  $('#summary').textContent=found.length&&collection&&!filtered?overview[collection]:filtered?found.length+(found.length===1?' game':' games')+(q?' matching “'+q+'”':''):'';
- $('#catalogWarning').hidden=catalog!=='offline';
+ $('#catalogWarning').hidden=!['offline','saved'].includes(catalog);
+ $('#catalogWarning').firstChild.textContent=catalog==='saved'?'Showing the last catalog saved on this device. Games opened before may work offline. ':'Some games couldn’t load. ';
  $('.band').hidden=collection==='community'&&!found.length&&catalog==='ready'&&!games.some(g=>g.collection===collection);
  $('#sectionTitle').setAttribute('data-count',catalog==='ready'&&!filtered&&found.length?String(found.length):'');
  $('#games').innerHTML=found.length?found.map(card).join(''):emptyState(only,filtered);
@@ -353,7 +354,7 @@ async function loadCatalog(){
   const list=await response.json();
   if(!Array.isArray(list))throw Error();
   games=[...builtins,...approved(list,builtins)];
-  catalog='ready';filters();
+  catalog=response.headers.get('X-OG-Catalog')==='saved'?'saved':'ready';filters();
   const lead=games.find(g=>g.id==='freefall'&&remixable(g));
   if(lead&&!featured.includes(lead)){
    const fresh=featured.length===3;
