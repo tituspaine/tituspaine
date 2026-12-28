@@ -77,3 +77,12 @@ test('new games get a standalone public repository and never push the storefront
  assert.equal(create('High Tide',()=>responses.shift()),spec.url);
  assert.equal(responses.length,0);
 });
+
+test('source bundles are restricted to each exact OG release',async()=>{
+ const x={...sample,id:'relic',play:'https://og-relic.tituspainework.workers.dev/'};
+ x.source=x.play+'source/';
+ assert.equal(validate(x),'');
+ for(const override of [{id:'other'},{play:'https://other.host/'},{source:x.play+'source/?target=x'}])assert.ok(validate({...x,...override}));
+ const w=await worker.fetch(new Request('https://oggames.orendrix.com/api/releases/relic',{method:'POST'}),{});
+ assert.equal(w.status,405);
+});

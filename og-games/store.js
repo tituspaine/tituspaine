@@ -1,5 +1,5 @@
 import {icon} from './icons.js';
-import {approved,validate,licenses,collections,isCollection,matching} from './listing.js';
+import {standalone,approved,validate,licenses,collections,isCollection,matching} from './listing.js';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const repo='https://github.com/tituspaine/tituspaine', base=repo+'/tree/og-games/og-games';
@@ -71,7 +71,7 @@ $('#prev').onclick=()=>feature(slide-1);$('#next').onclick=()=>feature(slide+1);
 let drag;
 $('#feature').addEventListener('touchstart',e=>{drag=e.touches.length===1?e.touches[0]:null},{passive:true});
 $('#feature').addEventListener('touchend',e=>{if(!drag)return;let d=drag.clientX-e.changedTouches[0].clientX;if(Math.abs(d)>60&&Math.abs(d)>Math.abs(drag.clientY-e.changedTouches[0].clientY)*1.5)feature(slide+Math.sign(d));drag=null},{passive:true});
-const remixable=g=>g.id==='star-skipper'||(g.source==='https://github.com/tituspaine/og-'+g.id&&g.play==='https://og-'+g.id+'.tituspainework.workers.dev/');
+const remixable=g=>standalone(g)||g.id==='star-skipper'||(g.source==='https://github.com/tituspaine/og-'+g.id&&g.play==='https://og-'+g.id+'.tituspainework.workers.dev/');
 function logPlay(link){
  if(!link)return;
  const g=games.find(v=>v.play===link.getAttribute('href'));
@@ -93,7 +93,7 @@ function card(g){
  <a href="${esc(g.play)}" rel="noreferrer" aria-label="Open ${esc(g.title)}" class="cover ${g.art||''}${g.image==='/assets/mark.svg'?' noCover':''}"><img src="${esc(g.image)}" alt="" loading="lazy">${g.mature?'<span class="rating">18+</span>':''}</a>
  <button class="save" data-save="${g.id}">${icon('bookmark')}</button>
  <div class="gameInfo"><div><h3><a href="#game/${g.id}">${esc(g.title)}</a></h3><div class="meta">${esc(g.genre)} <span></span> ${esc(g.players)}</div></div>
- <div class="cardActions"><a class="mini" href="${esc(g.source)}" aria-label="${esc(g.title)} on GitHub" ${external}>${icon('github')}</a><a class="btn" href="${esc(g.play)}" rel="noreferrer" aria-label="Play ${esc(g.title)}">Play</a></div></div>
+ <div class="cardActions"><a class="mini" href="${esc(g.source)}" aria-label="${esc(g.title)} ${standalone(g)?'source code':'on GitHub'}" ${external}>${icon(standalone(g)?'code':'github')}</a><a class="btn" href="${esc(g.play)}" rel="noreferrer" aria-label="Play ${esc(g.title)}">Play</a></div></div>
  <div class="by"><a href="#game/${g.id}">By ${esc(g.creator)} · Credits</a><a class="installGame" aria-label="Add ${esc(g.title)} to Home Screen" href="#install/${g.id}">${icon('share')} Add to Home Screen</a><small>Free</small></div></article>`;
 }
 function emptyState(only,filtered){
@@ -166,19 +166,19 @@ $('#close').onclick=close;dialog.oncancel=e=>{e.preventDefault();close()};dialog
 const title=(tag,name,desc)=>`<div class="eyebrow">${tag}</div><h2 id="mt">${name}</h2>${desc?'<p>'+desc+'</p>':''}`;
 const row=(url,img,name,desc='')=>`<a class="linkRow" href="${esc(url)}" ${url.startsWith('https:')?external:''}>${icon(img)}<span>${name}${desc?'<small>'+desc+'</small>':''}</span>${icon(url.startsWith('https:')?'external':'right')}</a>`;
 function details(g){
- const star=g.id==='star-skipper';
+ const star=g.id==='star-skipper',bundle=standalone(g);
  show(`<div class="banner ${g.art||''}${g.image==='/assets/mark.svg'?' noCover':''}"><img src="${esc(g.image)}" alt=""></div>${title(collections[g.collection]+' · '+esc(g.genre),esc(g.title),esc(g.desc))}
  ${g.mature?'<p class="warn">18+ · '+(g.art==='cow'?'Gunfire, blood effects, flashes and optional unmoderated chat.':'Adult content.')+'</p>':''}
- <div class="actions"><a class="btn primary" href="${esc(g.play)}" rel="noreferrer">${icon('play')}Play now</a><a class="btn" href="${esc(g.source)}" ${external}>${icon('github')}GitHub</a></div>
+ <div class="actions"><a class="btn primary" href="${esc(g.play)}" rel="noreferrer">${icon('play')}Play now</a><a class="btn" href="${esc(g.source)}" ${external}>${icon(bundle?'code':'github')}${bundle?'Source':'GitHub'}</a></div>
  ${g.controls?'<h3>How to play</h3><p>'+esc(g.controls)+'</p>':''}
  <h3>Credits</h3><p>Created by ${esc(g.creator)} · ${esc(g.license)}</p>${g.collaborators?'<p>'+esc(g.collaborators)+'</p>':''}
  ${g.credits?'<p><a href="'+esc(g.credits)+'" '+external+'>License &amp; asset credits ↗</a></p>':''}
  ${row('#install/'+g.id,'share','Add to Home Screen')}
  ${remixable(g)?row('/studio/#remix/'+g.id,'code','Remix in Creator Studio','Open an independent draft in your browser.'):''}
- ${star?'':row(g.source+'/fork','fork','Fork on GitHub','Edit a copy and propose your changes in a pull request.')}
- ${star?'':row(g.source+'/graphs/contributors','people','Code contributors','See public contributions on GitHub.')}
- ${star?'':row(g.source.replace('https://github.com/','https://github.dev/'),'code','Edit in GitHub’s web editor')}
- ${row(star?repo+'/issues':g.source+'/issues','people','Contribute or report an issue')}
+ ${bundle?row(g.play+'source.bundle','fork','Download Git repository','Clone this release from the downloaded bundle.'):star?'':row(g.source+'/fork','fork','Fork on GitHub','Edit a copy and propose your changes in a pull request.')}
+ ${star||bundle?'':row(g.source+'/graphs/contributors','people','Code contributors','See public contributions on GitHub.')}
+ ${star||bundle?'':row(g.source.replace('https://github.com/','https://github.dev/'),'code','Edit in GitHub’s web editor')}
+ ${row(star||bundle?repo+'/issues':g.source+'/issues','people','Contribute or report an issue')}
  <button class="linkRow" id="copyGame">${icon('share')}Share this game</button>`);
  $('#copyGame').onclick=async()=>{const info={title:g.title,url:location.href};try{if(navigator.share)await navigator.share(info);else{await navigator.clipboard.writeText(info.url);$('#copyGame').textContent='Link copied'}}catch{if(!navigator.share)$('#copyGame').textContent=info.url}};
 }
@@ -237,7 +237,7 @@ function community(){
  row('#submit','plus','Submit a game','Free, playable browser games with public source.')+
  row('#creator','code','Creator tools','Edit locally or connect your developer accounts.')+
  row(repo+'/blob/og-games/og-games/CONTRIBUTING.md','github','Contributor guide','How reviews, publishing and credits work.')+
- games.map(g=>row(g.source,'github',esc(g.title),esc(g.creator))).join('')+
+ games.map(g=>row(g.source,standalone(g)?'code':'github',esc(g.title),esc(g.creator))).join('')+
  (reddit?row(reddit,'people','OG Games on Reddit','r/OrendrixGames'):''));
 }
 let reddit='';
@@ -272,7 +272,7 @@ function submit(){
   e.preventDefault();const x=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]));
   x.mature=!!x.mature;x.id=x.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   x.source=x.source.replace(/\/$/,'').replace(/\.git$/,'');
-  const msg=validate(x)||(games.some(g=>g.id===x.id||g.source===x.source)?'This title or repository is already listed. Open a change request on its GitHub page instead.':'');
+  const msg=(standalone(x)&&"Submit your public GitHub repository.")||validate(x)||(games.some(g=>g.id===x.id||g.source===x.source)?'This title or repository is already listed. Open a change request on its GitHub page instead.':'');
   if(msg){$('#submission .error').textContent=msg;return}
   const json=JSON.stringify(x,null,2),url=new URL(repo+'/issues/new');
   url.searchParams.set('title','[OG Games] '+x.title);url.searchParams.set('body','Please review this free, open-source game for the catalog.\n\n~~~json\n'+json.replaceAll('~','\\u007e').replaceAll('@','\\u0040')+'\n~~~');

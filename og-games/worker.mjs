@@ -14,6 +14,18 @@ async function catalog(){
 export default {
  async fetch(request,env){
   const u=new URL(request.url),p=u.pathname;
+  const release=p.match(/^\/api\/releases\/(wildroot|relic)$/);
+  if(release){
+    if(request.method!=='GET')return new Response(null,{status:405});
+    try{
+      const upstream=await fetch('https://og-'+release[1]+'.tituspainework.workers.dev/source/index.html',
+        {redirect:'error',signal:AbortSignal.timeout(8000)});
+      if(!upstream.ok||!upstream.headers.get('Content-Type')?.startsWith('text/plain'))throw Error();
+      const html=await upstream.text();
+      if(html.length>1000000||!html.startsWith('<!doctype html>'))throw Error();
+      return new Response(html,{headers:{'Content-Type':'text/plain;charset=utf-8','Content-Security-Policy':"default-src 'none'; sandbox",'X-Content-Type-Options':'nosniff','Cache-Control':'public, max-age=180'}});
+    }catch{return new Response('Unavailable',{status:503})}
+  }
   if(p.startsWith('/api/'))return player(request,env);
   if(!['HEAD','GET'].includes(request.method))return new Response(null,{status:405});
   if(p==='/community.json')return catalog();

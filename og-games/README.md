@@ -38,3 +38,9 @@ From this folder, run `python3 -m http.server 8000 --bind 127.0.0.1` and open ht
 ## License and credits
 
 Store code and the Star Skipper starter are licensed under [Apache 2.0](LICENSE). DM Sans is distributed under the [SIL Open Font License](assets/OFL.txt). The promotional covers were made with OpenAI image generation and are illustrations. They are not in-game screenshots. The linked games retain their own licenses, marks and asset notices. GitHub and other service marks belong to their owners.
+
+## Creator hub and independent distribution
+
+Open the [Creator Hub](https://oggames.orendrix.com/#creator) to remix a single-file game. Studio stores drafts locally and runs code only in the sandboxed preview. A project imported from GitHub remains separate from the original. The guided AI flow copies a prompt for the player to share. Publishing opens a review branch or a manual publishing guide. Recent games stay on the device and can be cleared from Discover.
+
+Read [community.json](community.json) for individual release URLs, authors and license notes. External editions remain on the original developers’ sites. No affiliation or endorsement is implied. Wildroot and Relic have independent Git bundles, source ZIPs and plain text code on their own Workers. Their import route reads just those two fixed public text URLs. Community submissions still require GitHub. Keep query strings redacted in Worker logs.

@@ -10,6 +10,14 @@ const games=new Map([
   ['afterimage','Afterimage'],['driftwing','Driftwing'],['last-light','Last Light'],
   ['rush-hour','Rush Hour'],['wildroot','Wildroot'],['relic','Relic'],['undertow','Undertow']
 ]);
+function gitBundle(repo){
+ const match=String(repo).match(/^tituspaine\/og-(wildroot|relic)$/);
+ return match?match[1]:'';
+}
+function sourceURL(repo){
+ const slug=gitBundle(repo);
+ return slug?'https://og-'+slug+'.tituspainework.workers.dev/source/':'https://github.com/'+repo;
+}
 const memory=new Map();
 const uid=()=>crypto.randomUUID();
 const validId=id=>typeof id==='string'&&/^[0-9a-f-]{36}$/.test(id);
@@ -95,7 +103,7 @@ function title(){
   const link=$('upstream'),repo=repoName(current?.repo);
   const starter=html.value.includes('Star Skipper | Copyright 2026');
   link.hidden=!repo&&!starter;
-  if(!link.hidden)link.href=repo?'https://github.com/'+repo:'https://github.com/tituspaine/tituspaine/tree/og-games/og-games/star-skipper';
+  if(!link.hidden)link.href=repo?sourceURL(repo):'https://github.com/tituspaine/tituspaine/tree/og-games/og-games/star-skipper';
   else link.removeAttribute('href');
 }
 function select(p,preview=false){
@@ -206,14 +214,33 @@ function remixSource(text,repo){
   // Keep the author link and credit notices. Remove just OG's deployment shell.
   const clean=text.replace(/<link\b[^>]*?\bhref=["']\/(?:app\.webmanifest|icon\.svg|icon-(?:192|512)\.png)["'][^>]*>/gi,'')
       .replace(/<script\b[^>]*?\bsrc=["']\/install\.js["'][^>]*>\s*<\/script>/gi,'');
-  const notice='<!--\n  OG remix of '+games.get(key)+' | Copyright 2026 Orendrix Group LLC\n  Developed for OG Games with OpenAI Codex.\n  SPDX-License-Identifier: Apache-2.0\n  Original source https://github.com/'+repo+'\n  Modified in OG Games Creator Studio. Install scripts and icons omitted.\n  Preserve upstream notices and describe your changes.\n-->\n';
+  const notice='<!--\n  OG remix of '+games.get(key)+' | Copyright 2026 Orendrix Group LLC\n  Developed for OG Games with OpenAI Codex.\n  SPDX-License-Identifier: Apache-2.0\n  Original source '+sourceURL(repo)+'\n  Modified in OG Games Creator Studio. Install scripts and icons omitted.\n  Preserve upstream notices and describe your changes.\n-->\n';
   return clean.replace(/^(\s*<!doctype html>\s*)?/i,(_,doctype)=>(doctype||'')+notice);
 }
 async function importRepo(raw){
   const repo=repoName(raw);
   if(!repo)return flash('Enter a repository as owner/repository.');
   const ticket=++requestId;
-  $('fetching').hidden=false;$('retry').hidden=true;$('fetchText').textContent='Reading '+repo+' from GitHub…';
+  const bundle=gitBundle(repo);
+  $('fetching').hidden=false;
+  if(bundle){
+    $('retry').hidden=true;$('fetchText').textContent='Importing '+games.get(bundle)+'…';
+    try{
+      const r=await fetch('/api/releases/'+bundle,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(12000)});
+      if(!r.ok||!r.headers.get('Content-Type')?.startsWith('text/plain'))throw Error();
+      const source=await r.text();
+      if(source.length<100||source.length>1000000)throw Error();
+      if(ticket!==requestId)return;
+      cancelFetch();addDraft(remixSource(source,repo),games.get(bundle)+' remix',repo);
+      flash('Saved a separate draft. Review the source before running.');
+    }catch{
+      if(ticket!==requestId)return;
+      $('fetchText').textContent='Game source unavailable. Try again or open a downloaded HTML file.';
+      $('retry').hidden=false;$('retry').onclick=()=>importRepo(repo);
+    }
+    return;
+  }
+  $('retry').hidden=true;$('fetchText').textContent='Reading '+repo+' from GitHub…';
   try{
     const response=await fetch('https://api.github.com/repos/'+repo+'/contents/index.html',{
       credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',
@@ -254,7 +281,7 @@ async function templates(){
     const published=new Set(rows.map(item=>repoName(item?.source).toLowerCase()));
     for(const [slug,name] of games){
       const repo='tituspaine/og-'+slug;
-      if(!published.has(repo))continue;
+      if(!published.has(repo)&&!rows.some(g=>g.source===sourceURL(repo)))continue;
       const button=make('button',name);
       button.append(make('span','↗'));button.onclick=()=>{$('choose').close();importRepo(repo)};
       $('remixes').append(button);

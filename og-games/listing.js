@@ -6,6 +6,7 @@ export const collections=Object.freeze({
  community:'OG Community'
 });
 export const isCollection=id=>typeof id==='string'&&Object.hasOwn(collections,id);
+export const standalone=g=>['wildroot','relic'].includes(g.id)&&g.play==='https://og-'+g.id+'.tituspainework.workers.dev/'&&g.source===g.play+'source/';
 function site(s){
  try{
   const u=new URL(s), h=u.hostname.toLowerCase().replace(/\.+$/,'');
@@ -19,7 +20,7 @@ export function validate(x){
   if(typeof x[k]!=='string'||!x[k].trim()||x[k].length>max||/[\u0000-\u001F\u202a-\u202e\u2066-\u2069]/.test(x[k]))return 'Check the '+k+' field.';
  }
  if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(x.id)||x.id.length>64||typeof x.id!=='string')return 'Use a short title with at least one Latin letter or number.';
- if(!/^https:\/\/github\.com\/[a-zA-Z0-9-]+\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(x.source))return 'Use the public GitHub repository URL, like https://github.com/owner/game.';
+ if(!/^https:\/\/github\.com\/[a-zA-Z0-9-]+\/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(x.source)&&!standalone(x))return 'Use the public GitHub repository URL, like https://github.com/owner/game.';
  if(!site(x.play))return 'Use a public HTTPS game link hosted outside Orendrix.';
  if(!licenses.includes(x.license)||!['Single player','Multiplayer','Local co-op'].includes(x.players)||typeof x.mature!=='boolean')return 'Check license, audience and player mode.';
  if(typeof x.collaborators!=='string'||x.collaborators.length>300)return 'Check the credits.';
