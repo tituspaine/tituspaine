@@ -1,14 +1,16 @@
 import {player} from './player.mjs';
-const config='https://raw.githubusercontent.com/tituspaine/tituspaine/og-games/og-games/community.json';
+// Refresh the branch cache when shipping a catalog change with the Worker.
+// Routine catalog-only merges still flow through the branch URL.
+const config='https://raw.githubusercontent.com/tituspaine/tituspaine/og-games/og-games/community.json?release=fd211055e2ed0f8d';
 const starScript="'sha256-4nAOcHwd6/asp65Bc9sf8KKyltE1Jyo4MXIrf1Sm+fw='";
 const common="default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; connect-src 'self'; ";
 async function catalog(){
  try{
-  const r=await fetch(config,{cf:{cacheEverything:true,cacheTtl:180},signal:AbortSignal.timeout(3500)});
+  const r=await fetch(config,{cf:{cacheEverything:true,cacheTtl:90},signal:AbortSignal.timeout(3500)});
   if(!r.ok||Number(r.headers.get('content-length'))>512000)throw Error();
   const body=await r.text();
   if(body.length>512000||!Array.isArray(JSON.parse(body)))throw Error();
-  return Response.json(JSON.parse(body),{headers:{'Cache-Control':'public, max-age=90','X-Content-Type-Options':'nosniff','X-OG-Catalog':'github'}});
+  return Response.json(JSON.parse(body),{headers:{'Cache-Control':'public, max-age=0, must-revalidate','X-Content-Type-Options':'nosniff','X-OG-Catalog':'github'}});
  }catch{return Response.json([],{headers:{'Cache-Control':'no-store','X-OG-Catalog':'fallback'}})}
 }
 export default {
