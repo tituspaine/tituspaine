@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0b0c0f">
 <link rel="stylesheet" href="/studio/studio.css">
 <script defer src="/studio/studio.js"></script>
+<script type="module" src="/studio/push.js"></script>
 </head>
 <body>
 <header><div class="bar">
@@ -59,21 +60,31 @@
 <p>Describe your change, copy the prompt with your code, then paste it into your AI chat.</p>
 <label>What should change?<textarea id="request" rows="4" placeholder="Add a shield that protects my ship from one hit."></textarea></label>
 <button id="prompt" class="accent">Copy prompt and source</button>
-<div class="links"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT ↗</a><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Open Claude ↗</a></div>
+<div class="links"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT ↗</a><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Open Claude ↗</a><a href="https://signup.orendrix.com/network/open/ai" target="_blank" rel="noopener noreferrer">Connect AI in Orendrix ↗</a></div>
 <textarea id="manual" readonly hidden aria-label="Copy prompt manually"></textarea>
 <p>Paste the returned HTML into Source, replacing the whole file, then press Run. Review code before you share it. Remove any private information or keys first.</p>
 </dialog>
 <dialog id="guide"><div class="tools"><h2>Publish your game</h2><button class="close" aria-label="Close">×</button></div>
-<p>Your draft stays on this device. Publish it from accounts you control.</p>
+<p>Publish a single HTML game from a public repo you control. Review the code and remove all secrets first.</p>
+<button class="accent" id="direct">Push to a GitHub branch</button>
+<p>Or use the steps below without a token.</p>
 <ol><li><strong>Save your game</strong><p>Test it, then save a single file called index.html.</p><button class="download">Download index.html</button></li>
 <li><strong>Share the source</strong><p>Create a public repository and choose an open-source license. For the starter, keep its copyright, note your changes and include Apache 2.0. Use Add file → Upload files, then commit index.html.</p>
-<a href="https://github.com/new" target="_blank" rel="noopener noreferrer">Create repository ↗</a>
+<a href="https://github.com/new" target="_blank" rel="noopener noreferrer">Create repository ↗</a> · <a href="https://signup.orendrix.com/network/open/github" target="_blank" rel="noopener noreferrer">Connect GitHub ↗</a>
 <details><summary>Updating an existing game?</summary>
 <label>GitHub repository<input id="repo" placeholder="owner/repository" autocomplete="off"></label>
 <a id="editLink" target="_blank" rel="noopener noreferrer" hidden>Edit index.html on GitHub ↗</a>
 <small>For a root index.html on main, paste the copied source and commit or propose your edit.</small><button id="copyEdit">Copy code</button></details></li>
-<li><strong>Put it online</strong><p>In Workers &amp; Pages, create a Pages project with Direct Upload. Upload a folder or ZIP containing index.html at its root. Test the public link.</p><a href="https://dash.cloudflare.com/" rel="noopener noreferrer" target="_blank">Open Cloudflare ↗</a></li>
+<li><strong>Put it online</strong><p>In Workers &amp; Pages, create a Pages project with Direct Upload. Upload a folder or ZIP containing index.html at its root. Test the public link.</p><a href="https://dash.cloudflare.com/" rel="noopener noreferrer" target="_blank">Open Cloudflare ↗</a><p>For automatic deployments, import your GitHub project in Cloudflare instead. After you merge an approved change, Cloudflare builds the updated game.</p><a href="https://signup.orendrix.com/network/open/hosting" target="_blank" rel="noopener noreferrer">Connect hosting in Orendrix ↗</a></li>
 <li><strong>Submit to OG Games</strong><p>Send your playable URL and public GitHub link for review.</p><a href="/#submit">Submit game ↗</a></li></ol>
+</dialog>
+<dialog id="upload"><div class="tools"><h2>Push to GitHub</h2><button class="close" aria-label="Close">×</button></div>
+<p>Choose your own public repo or fork with a license. We’ll commit the complete game as index.html on a new branch. Your default branch stays unchanged.</p>
+<label>Public repository<input id="targetRepo" placeholder="owner/repository" autocapitalize="none" autocomplete="off" spellcheck="false"></label>
+<p>For this optional direct push, use a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">short-lived GitHub token ↗</a>. Select only this repository and allow Contents read and write. Keep other permissions off.</p>
+<label>Fine-grained token<input id="githubKey" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<small>Sent directly to GitHub for this push. The store never receives or saves it. Revoke it after use.</small>
+<p id="target"></p><button id="pushBranch" class="accent" disabled>Push review branch</button><p role="status" id="pushStatus"></p><a id="review" hidden target="_blank" rel="noopener noreferrer">Review changes on GitHub ↗</a>
 </dialog>
 <dialog id="replace"><h2>Replace your draft?</h2><p>Your current draft will be overwritten on this device. Download a copy first if you want to keep it.</p>
 <div class="links"><button class="download">Download</button><button class="close">Cancel</button><button id="confirm" class="accent">Replace</button></div></dialog>

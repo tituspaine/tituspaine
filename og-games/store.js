@@ -114,6 +114,8 @@ function details(g){
  ${g.credits?'<p><a href="'+esc(g.credits)+'" '+external+'>License &amp; asset credits ↗</a></p>':''}
  ${row('#install/'+g.id,'share','Add to Home Screen')}
  ${star?row('/studio/','code','Remix in Creator Studio'):row(g.source+'/fork','fork','Fork on GitHub','Edit a copy and propose your changes in a pull request.')}
+ ${star?'':row(g.source+'/graphs/contributors','people','Code contributors','See public contributions on GitHub.')}
+ ${star?'':row(g.source.replace('https://github.com/','https://github.dev/'),'code','Edit in GitHub’s web editor')}
  ${row(star?repo+'/issues':g.source+'/issues','people','Contribute or report an issue')}
  <button class="linkRow" id="copyGame">${icon('share')}Share this game</button>`);
  $('#copyGame').onclick=async()=>{const info={title:g.title,url:location.href};try{if(navigator.share)await navigator.share(info);else{await navigator.clipboard.writeText(info.url);$('#copyGame').textContent='Link copied'}}catch{if(!navigator.share)$('#copyGame').textContent=info.url}};
@@ -136,7 +138,7 @@ function creator(){
  row(og+'open/hosting','cloud','Cloudflare','Owners can connect a Git-backed Worker or Pages project.')+
  row(og+'open/ai','spark','Your AI','Connect your assistant to the Orendrix workspace.')+
  row(og+'open/build','code','Open workspace','Work on the connected project and review your changes.')+
- '<p class="fine">The store never asks for your access tokens. To help someone else, open the game’s credits and fork its source.</p>');
+ '<p class="fine">For a review branch, use Publish in Creator Studio. To help someone else, open the game’s credits and fork its source.</p>');
 }
 function community(){
  show(title('Community','Build together','Suggest a level, test a release or fix a bug. To contribute code, fork the game and send a pull request to its original project.')+
@@ -222,7 +224,7 @@ async function profile(){
 }
 function privacy(){
  show(title('OG Games','Privacy','Play without signing up. Guest bookmarks, layout choices and game drafts stay in this browser.')+
- '<h3>Player profiles</h3><p>Optional profiles store a nickname, game bookmarks and hashed sign-in keys on Cloudflare. Sign-in uses a 30-day cookie. Delete your profile at any time in the profile menu. Games manage their own data and progress.</p><h3>Other services</h3><p>Creator connections use a separate Orendrix account. GitHub submissions are public. Stripe processes optional tips. Game links open their own sites, where the developer’s terms apply. The store uses Cloudflare hosting and operational logs.</p><p><a href="mailto:contact@tituspaine.com">Contact the maintainer</a></p>');
+ '<h3>Player profiles</h3><p>Optional profiles store a nickname, game bookmarks and hashed sign-in keys on Cloudflare. Sign-in uses a 30-day cookie. Delete your profile at any time in the profile menu. Games manage their own data and progress.</p><h3>Other services</h3><p>Creator connections use a separate Orendrix account. Optional direct pushes send a short-lived token from your browser to GitHub only. GitHub submissions are public. Stripe processes optional tips. Game links open their own sites, where the developer’s terms apply. The store uses Cloudflare hosting and operational logs.</p><p><a href="mailto:contact@tituspaine.com">Contact the maintainer</a></p>');
 }
 function route(){
  const [tab,id]=location.hash.slice(1).split('/'),g=games.find(g=>g.id===id);

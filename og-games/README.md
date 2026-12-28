@@ -12,7 +12,7 @@ This project lives in the **og-games** branch, inside **og-games/**. Make pull r
 
 ## Build with us
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) for review and credit requirements. The store loads accepted listings from [community.json](community.json) using the Worker. The original three games are bundled so a catalog outage cannot remove them. Only maintainers approve additions. Guest saves and studio drafts stay in browser storage. A private player profile syncs bookmarks. Orendrix handles project connections separately.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for review and credit requirements. The store loads accepted listings from [community.json](community.json) using the Worker. The original three games are bundled so a catalog outage cannot remove them. Only maintainers approve additions. Guest saves and studio drafts stay in browser storage. A private player profile syncs bookmarks. Orendrix handles project connections separately. Creator Studio can push a single HTML file to a new review branch using a short-lived fine-grained token restricted to a chosen repository. The default branch is untouched. This optional path contacts api.github.com directly from the browser. The token is cleared on push or dialog close. Use the GitHub site for token-free uploads and multi-file projects.
 
 ## Run locally
 

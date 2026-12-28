@@ -34,6 +34,7 @@ export default {
   }else if(original==='/star-skipper/index.html'){
     policy=common+"script-src "+starScript+"; worker-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:";
   }
+  if(original==='/studio/index.html')policy=policy.replace("connect-src 'self';","connect-src 'self' https://api.github.com;");
   h.set('Content-Security-Policy',policy);
   return response;
  }
